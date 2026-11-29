@@ -356,7 +356,7 @@
     el.savedOrdersEmpty.hidden = workspace.orders.length > 0;
     el.savedOrderCount.textContent = `${workspace.orders.length} saved`;
     [...workspace.orders].sort((a, b) => b.savedAt.localeCompare(a.savedAt)).forEach((order) => {
-      const row = document.createElement("div");
+      const row = document.createElement("li");
       row.className = "saved-order-row";
       const info = document.createElement("div");
       const title = document.createElement("strong");
@@ -392,7 +392,6 @@
       row.append(info, actions);
       el.savedOrders.append(row);
     });
-    paginate(el.savedOrders, document.querySelector("#orderSavedPager"), "Order");
   }
 
   function renderAll() {
@@ -595,7 +594,6 @@
       savedAt: now,
       draft: Core.clone({ ...workspace.draft, updatedAt: now }),
     });
-    pageIndexes.set(el.savedOrders, 0);
     renderSavedOrders();
     scheduleChange();
     setStatus("Order saved as a reusable snapshot", "success");

@@ -529,9 +529,9 @@ button {
 }
 
 .saved-list {
-  display: grid;
-  gap: 10px;
-  padding: 13px 15px 15px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .catalog-row {
@@ -546,10 +546,13 @@ button {
 }
 
 .saved-order-row {
-  padding: 11px 12px;
-  background: var(--gray-50);
-  border: 1px solid var(--gray-200);
-  border-radius: 7px;
+  padding-block: 6px;
+  border-top: 1px solid var(--gray-200);
+}
+
+.saved-order-row > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .saved-order-row strong,
@@ -565,7 +568,8 @@ button {
 
 .saved-order-row > div:last-child {
   display: flex;
-  gap: 7px;
+  flex: 0 0 auto;
+  gap: 8px;
 }
 
 .order-preview {
@@ -1424,13 +1428,11 @@ button {
   }
 
   .saved-order-row {
-    align-items: stretch;
-    flex-direction: column;
+    gap: 8px;
   }
 
-  .saved-order-row > div:last-child {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .saved-order-row > div:last-child .button {
+    padding-inline: 8px;
   }
 
   #orderMessage {
@@ -1590,14 +1592,10 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   cursor: default;
 }
 
-#orderWorkspace :is(.order-model-card, .catalog-row, .saved-order-row, .size-row) {
+#orderWorkspace :is(.order-model-card, .catalog-row, .size-row) {
   padding: 0;
   border: 0;
   background: transparent;
-}
-
-#orderWorkspace .saved-list {
-  padding: 0;
 }
 
 .order-catalog-table {
