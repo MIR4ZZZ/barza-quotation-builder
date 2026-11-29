@@ -222,7 +222,6 @@
     <main class="order-workspace no-print" id="orderWorkspace" hidden>
       <nav class="order-frames" aria-label="Order screens">
         <button type="button" data-order-frame="draft" aria-controls="orderDraftFrame" aria-pressed="true">Draft</button>
-        <button type="button" data-order-frame="details" aria-controls="orderDetailsFrame" aria-pressed="false">Details</button>
         <button type="button" data-order-frame="message" aria-controls="orderMessageFrame" aria-pressed="false">Message</button>
         <button type="button" data-order-frame="saved" aria-controls="orderSavedFrame" aria-pressed="false">Saved</button>
         <button type="button" data-order-frame="catalog" aria-controls="orderCatalogFrame" aria-pressed="false">Catalogue</button>
@@ -242,27 +241,24 @@
           </div>
         </div>
 
-        <section class="order-panel" id="orderDetailsFrame" data-order-panel="details" aria-labelledby="orderDetailsTitle" hidden>
-          <div class="section-heading">
-            <h2 id="orderDetailsTitle">Order details</h2>
-          </div>
-          <div class="field-grid">
-            <label class="field">
-              <span>Greeting</span>
-              <input id="orderGreeting" type="text" autocomplete="off" />
-            </label>
-            <label class="field">
-              <span>Saved order name</span>
-              <input id="orderName" type="text" autocomplete="off" placeholder="e.g. November restock" />
-            </label>
-            <label class="field field-wide">
-              <span>Request line</span>
-              <input id="orderIntro" type="text" autocomplete="off" />
-            </label>
-          </div>
-        </section>
-
         <section class="order-panel" id="orderDraftFrame" data-order-panel="draft" aria-labelledby="orderDraftTitle">
+          <details class="order-draft-details">
+            <summary>Order details</summary>
+            <div class="field-grid">
+              <label class="field">
+                <span>Greeting</span>
+                <input id="orderGreeting" type="text" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Saved order name</span>
+                <input id="orderName" type="text" autocomplete="off" placeholder="e.g. November restock" />
+              </label>
+              <label class="field field-wide">
+                <span>Request line</span>
+                <input id="orderIntro" type="text" autocomplete="off" />
+              </label>
+            </div>
+          </details>
           <div class="section-heading">
             <h2 id="orderDraftTitle">Models and sizes</h2>
             <button class="button button-add" id="addOrderModelButton" type="button">+ Add model</button>
