@@ -287,13 +287,24 @@
         </section>
 
         <section class="order-panel" id="orderCatalogFrame" data-order-panel="catalog" aria-labelledby="orderCatalogTitle" hidden>
-          <div class="section-heading">
-            <h2 id="orderCatalogTitle">Mattress catalogue</h2>
-            <button class="button button-add" id="addCatalogModelButton" type="button">+ New model</button>
+          <div id="orderCatalogList">
+            <div class="section-heading">
+              <h2 id="orderCatalogTitle">Mattress catalogue</h2>
+              <button class="button button-add" id="addCatalogModelButton" type="button">+ New model</button>
+            </div>
+            <table class="order-catalog-table" id="orderCatalogTable" aria-labelledby="orderCatalogTitle">
+              <thead><tr><th scope="col">Model · select to edit</th><th scope="col">Reference price</th></tr></thead>
+              <tbody id="orderCatalogRows"></tbody>
+            </table>
+            <p class="empty-state" id="orderCatalogEmpty" hidden>Add a model to start your catalogue.</p>
           </div>
-          <div id="orderCatalogPager" class="order-pager"></div>
-          <div id="catalogEditor" class="catalog-editor"></div>
-          <p class="empty-state" id="orderCatalogEmpty" hidden>Add a model to start your catalogue.</p>
+          <div id="orderCatalogDetail" hidden>
+            <div class="section-heading">
+              <h2>Edit catalogue model</h2>
+              <button class="button button-outline" id="backToCatalogButton" type="button">Back to list</button>
+            </div>
+            <div id="catalogEditor"></div>
+          </div>
         </section>
 
       <section class="order-preview" id="orderMessageFrame" data-order-panel="message" aria-labelledby="orderMessageTitle" hidden>

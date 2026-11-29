@@ -528,7 +528,6 @@ button {
   padding-left: 20px;
 }
 
-.catalog-editor,
 .saved-list {
   display: grid;
   gap: 10px;
@@ -1597,8 +1596,68 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   background: transparent;
 }
 
-#orderWorkspace :is(.catalog-editor, .saved-list) {
+#orderWorkspace .saved-list {
   padding: 0;
+}
+
+.order-catalog-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.order-catalog-table th,
+.order-catalog-table td {
+  padding: 0 12px;
+  border-bottom: 1px solid var(--gray-200);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.order-catalog-table th {
+  padding-block: 8px;
+  color: var(--gray-500);
+  background: var(--gray-50);
+  font-weight: 600;
+}
+
+.order-catalog-table :is(th, td):last-child {
+  width: 30%;
+  text-align: right;
+}
+
+.order-catalog-table td:first-child {
+  padding: 0;
+}
+
+.order-catalog-table button {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.order-catalog-table button:is(:hover, :focus-visible) {
+  background: var(--gray-50);
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .order-catalog-table th,
+  .order-catalog-table td,
+  .order-catalog-table button {
+    padding-inline: 8px;
+  }
+
+  .order-catalog-table button {
+    min-height: 36px;
+  }
 }
 
 .order-model-specs {

@@ -13,6 +13,7 @@
   let dirty = localStorage.getItem(DIRTY_KEY) === "true";
   let syncTimer;
   let conflict = null;
+  let editingCatalogId = null;
   const pageIndexes = new WeakMap();
 
   const el = {
@@ -291,36 +292,59 @@
 
   function renderCatalog() {
     el.catalogEditor.replaceChildren();
+    const rows = document.querySelector("#orderCatalogRows");
+    rows.replaceChildren();
+    document.querySelector("#orderCatalogTable").hidden = !workspace.catalog.length;
     document.querySelector("#orderCatalogEmpty").hidden = workspace.catalog.length > 0;
     for (const model of workspace.catalog) {
-      const row = el.catalogTemplate.content.firstElementChild.cloneNode(true);
-      row.dataset.id = model.id;
-      const name = row.querySelector(".catalog-name");
-      const description = row.querySelector(".catalog-description");
-      const price = row.querySelector(".catalog-price");
-      name.value = model.name;
-      description.value = model.description;
-      price.value = model.referencePrice;
-      row.querySelector(".catalog-row-title").textContent = model.name || "Unnamed model";
-      [
-        [name, "name"],
-        [description, "description"],
-        [price, "referencePrice"],
-      ].forEach(([input, key]) => input.addEventListener("input", () => {
-        model[key] = input.value;
-        if (key === "name") row.querySelector(".catalog-row-title").textContent = input.value || "Unnamed model";
-        scheduleChange();
-      }));
-      row.querySelector(".remove-catalog-model").addEventListener("click", () => {
-        if (!window.confirm(`Delete ${model.name || "this model"} from the saved catalog? Existing orders keep their copy.`)) return;
-        workspace.catalog = workspace.catalog.filter((candidate) => candidate.id !== model.id);
+      const row = rows.insertRow();
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.dataset.catalogId = model.id;
+      edit.textContent = model.name || "Unnamed model";
+      edit.addEventListener("click", () => {
+        editingCatalogId = model.id;
         renderCatalog();
-        renderModels();
+        el.catalogEditor.querySelector(".catalog-name").focus();
+      });
+      row.insertCell().append(edit);
+      row.insertCell().textContent = model.referencePrice || "—";
+    }
+
+    const model = workspace.catalog.find((entry) => entry.id === editingCatalogId);
+    document.querySelector("#orderCatalogList").hidden = Boolean(model);
+    document.querySelector("#orderCatalogDetail").hidden = !model;
+    if (!model) return;
+
+    const editor = el.catalogTemplate.content.firstElementChild.cloneNode(true);
+    const title = editor.querySelector(".catalog-row-title");
+    title.textContent = model.name || "Unnamed model";
+    for (const [selector, key] of [
+      [".catalog-name", "name"],
+      [".catalog-description", "description"],
+      [".catalog-price", "referencePrice"],
+    ]) {
+      const input = editor.querySelector(selector);
+      input.value = model[key] || "";
+      input.addEventListener("input", () => {
+        model[key] = input.value;
+        if (key === "name") {
+          title.textContent = input.value || "Unnamed model";
+          renderModels();
+        }
         scheduleChange();
       });
-      el.catalogEditor.append(row);
     }
-    paginate(el.catalogEditor, document.querySelector("#orderCatalogPager"), "Model");
+    editor.querySelector(".remove-catalog-model").addEventListener("click", () => {
+      if (!window.confirm(`Delete ${model.name || "this model"} from the saved catalog? Existing orders keep their copy.`)) return;
+      workspace.catalog = workspace.catalog.filter((entry) => entry.id !== model.id);
+      editingCatalogId = null;
+      renderCatalog();
+      renderModels();
+      scheduleChange();
+      document.querySelector("#addCatalogModelButton").focus();
+    });
+    el.catalogEditor.append(editor);
   }
 
   function orderTitle(order) {
@@ -547,11 +571,20 @@
     el.models.lastElementChild?.querySelector(".model-picker")?.focus();
   });
   document.querySelector("#addCatalogModelButton").addEventListener("click", () => {
-    workspace.catalog.push({ id: Core.makeId("catalog"), name: "New mattress model", description: "", referencePrice: "" });
-    pageIndexes.set(el.catalogEditor, workspace.catalog.length - 1);
+    const model = { id: Core.makeId("catalog"), name: "New mattress model", description: "", referencePrice: "" };
+    workspace.catalog.push(model);
+    editingCatalogId = model.id;
     renderCatalog();
+    renderModels();
     scheduleChange();
-    el.catalogEditor.lastElementChild?.querySelector(".catalog-name")?.focus();
+    el.catalogEditor.querySelector(".catalog-name").focus();
+  });
+  document.querySelector("#backToCatalogButton").addEventListener("click", () => {
+    const previousId = editingCatalogId;
+    editingCatalogId = null;
+    renderCatalog();
+    const modelButton = [...document.querySelectorAll("#orderCatalogRows button")].find((button) => button.dataset.catalogId === previousId);
+    (modelButton || document.querySelector("#addCatalogModelButton")).focus();
   });
   document.querySelector("#saveOrderButton").addEventListener("click", () => {
     if (!canUseDraft()) return;
