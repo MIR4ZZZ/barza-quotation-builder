@@ -1707,12 +1707,25 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
     font-size: 12px;
   }
 
+  .order-frames {
+    grid-template-columns: .85fr .95fr 1fr .85fr 1.35fr;
+  }
+
+  .order-frames button {
+    padding-inline: 0;
+  }
+
   #orderWorkspace :is(.order-panel, .order-preview) {
     padding: 12px;
   }
 
   #orderWorkspace :is(.field input, .field select, .field textarea) {
     font-size: 16px;
+  }
+
+  #orderWorkspace .model-picker {
+    padding-inline: 8px 18px;
+    font-weight: 500;
   }
 
   #orderWorkspace .size-row {
