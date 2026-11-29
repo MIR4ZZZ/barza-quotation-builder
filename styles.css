@@ -369,16 +369,6 @@ button {
   box-shadow: 0 0 0 3px rgba(37, 107, 143, 0.12);
 }
 
-.order-workspace {
-  display: grid;
-  grid-template-columns: minmax(500px, 1.15fr) minmax(390px, 0.85fr);
-  gap: 22px;
-  align-items: start;
-  min-height: calc(100vh - 127px);
-  padding: 22px;
-}
-
-.order-editor,
 .order-preview {
   min-width: 0;
 }
@@ -433,12 +423,6 @@ button {
   font-size: 13px;
 }
 
-.order-heading-status {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
 .sync-status {
   color: var(--gray-500);
   font-size: 11px;
@@ -465,8 +449,7 @@ button {
 .catalog-row-heading,
 .size-heading,
 .order-preview-heading,
-.saved-order-row,
-.settings-panel summary {
+.saved-order-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -543,42 +526,6 @@ button {
   min-height: 44px;
   padding-right: 20px;
   padding-left: 20px;
-}
-
-.settings-panel {
-  padding: 0;
-}
-
-.settings-panel summary {
-  min-height: 64px;
-  padding: 13px 17px;
-  cursor: pointer;
-  list-style: none;
-}
-
-.settings-panel summary::-webkit-details-marker {
-  display: none;
-}
-
-.settings-panel summary strong,
-.settings-panel summary .eyebrow {
-  display: block;
-}
-
-.settings-panel summary > span:last-child {
-  color: var(--gray-500);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.settings-panel[open] summary {
-  border-bottom: 1px solid var(--gray-200);
-}
-
-.catalog-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding: 13px 15px 0;
 }
 
 .catalog-editor,
@@ -1527,6 +1474,282 @@ button {
 
   .remove-item:hover {
     background: #fff0f0;
+  }
+}
+
+/* Order request workspace */
+body[data-app-view="order"] {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #f4f5f6;
+}
+
+body[data-app-view="order"] > :is(.app-header, .tool-switch) {
+  flex-shrink: 0;
+  position: static;
+}
+
+#orderWorkspace {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 1056px);
+  min-height: 0;
+  margin-inline: auto;
+  padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  font-family: system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-frames {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.order-frames button,
+.order-pager button {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.order-frames button[aria-pressed="true"] {
+  border-bottom: 2px solid var(--navy);
+  background: white;
+}
+
+.order-status-bar,
+.order-pager {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.order-status-bar {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#orderWorkspace .sync-status {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+#orderWorkspace .piece-count {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  background: var(--navy);
+  color: white;
+  font-weight: 600;
+}
+
+#orderWorkspace :is(.order-panel, .order-preview) {
+  position: static;
+  margin: 0;
+  padding: 16px;
+  box-shadow: none;
+}
+
+#orderWorkspace .section-heading,
+#orderWorkspace .order-preview-heading {
+  margin-bottom: 8px;
+}
+
+#orderWorkspace h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.order-pager {
+  margin-bottom: 8px;
+  padding-block: 4px;
+  border-block: 1px solid var(--gray-200);
+}
+
+.order-pager span {
+  flex: 1;
+  color: var(--gray-500);
+  font-size: 13px;
+}
+
+.order-pager button {
+  border-color: var(--gray-200);
+  border-radius: 6px;
+}
+
+.order-pager button:disabled {
+  opacity: .56;
+  cursor: default;
+}
+
+#orderWorkspace :is(.order-model-card, .catalog-row, .saved-order-row, .size-row) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+#orderWorkspace :is(.catalog-editor, .saved-list) {
+  padding: 0;
+}
+
+.order-model-specs {
+  margin-top: 8px;
+}
+
+.order-model-specs summary {
+  padding-block: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.order-model-specs .field {
+  margin-top: 8px;
+}
+
+.order-model-specs[open] ~ :is(.size-heading, .size-rows, .size-pager) {
+  display: none;
+}
+
+#orderWorkspace .size-heading {
+  margin-top: 4px;
+  margin-bottom: 8px;
+  padding-block: 4px;
+  border-block: 1px solid var(--gray-200);
+  gap: 8px;
+}
+
+#orderWorkspace .size-pager {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#orderWorkspace .add-size-button {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+#orderWorkspace .size-rows {
+  margin-top: 0;
+}
+
+#orderWorkspace .size-row .field {
+  font-size: 12px;
+}
+
+#orderWorkspace .order-primary-actions {
+  margin: 12px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--gray-200);
+}
+
+#orderWorkspace .order-preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#orderWorkspace #orderMessage {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+}
+
+#orderWorkspace :is(button, summary, input, textarea, select):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@media (min-width: 901px) and (min-height: 560px) {
+  body[data-app-view="order"]:not(.is-locked) {
+    height: 100dvh;
+  }
+
+  #orderWorkspace > [data-order-panel] {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 720px) {
+  body[data-app-view="order"] > .app-header {
+    grid-template-columns: 1fr;
+    padding-block: calc(8px + env(safe-area-inset-top)) 8px;
+  }
+
+  body[data-app-view="order"] > .tool-switch {
+    padding-block: 0;
+  }
+
+  body[data-app-view="order"] .app-title h1 {
+    font-size: 17px;
+  }
+
+  #orderWorkspace {
+    padding-top: 4px;
+  }
+
+  .order-frames button,
+  .order-pager button {
+    min-height: 44px;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+
+  #orderWorkspace :is(.order-panel, .order-preview) {
+    padding: 12px;
+  }
+
+  #orderWorkspace :is(.field input, .field select, .field textarea) {
+    font-size: 16px;
+  }
+
+  #orderWorkspace .size-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  #orderWorkspace .size-row .field:nth-child(-n+4) {
+    grid-column: span 1;
+  }
+
+  #orderWorkspace .size-row .field:nth-child(5) {
+    grid-column: span 1;
+  }
+
+  #orderWorkspace .size-row .field:nth-child(6) {
+    grid-column: span 2;
+  }
+
+  #orderWorkspace .size-row .remove-size {
+    grid-column: 4;
+    grid-row: auto;
+  }
+
+  #orderWorkspace .size-heading .button {
+    padding-inline: 6px;
+  }
+
+  #orderWorkspace .size-row .field {
+    font-size: 11px;
+  }
+
+  #orderWorkspace #orderMessage {
+    min-height: 240px;
+  }
+
+  #orderWorkspace .order-primary-actions .button {
+    padding-inline: 6px;
   }
 }
 

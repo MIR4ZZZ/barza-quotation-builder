@@ -13,6 +13,7 @@
   let dirty = localStorage.getItem(DIRTY_KEY) === "true";
   let syncTimer;
   let conflict = null;
+  const pageIndexes = new WeakMap();
 
   const el = {
     appTitle: document.querySelector("#appTitle"),
@@ -39,7 +40,6 @@
     pinError: document.querySelector("#pinError"),
     conflictPanel: document.querySelector("#conflictPanel"),
     catalogEditor: document.querySelector("#catalogEditor"),
-    catalogCount: document.querySelector("#catalogCount"),
     savedOrders: document.querySelector("#savedOrders"),
     savedOrdersEmpty: document.querySelector("#savedOrdersEmpty"),
     savedOrderCount: document.querySelector("#savedOrderCount"),
@@ -98,6 +98,51 @@
     el.appTitle.textContent = order ? "Order Request Builder" : "Quotation Builder";
     document.body.dataset.appView = view;
     el.appButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.appView === view)));
+    window.scrollTo(0, 0);
+  }
+
+  function setOrderFrame(frame, moveFocus = false) {
+    el.orderWorkspace.querySelectorAll("[data-order-frame]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.orderFrame === frame));
+    });
+    el.orderWorkspace.querySelectorAll("[data-order-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.orderPanel !== frame;
+      if (!panel.hidden && moveFocus) {
+        const heading = panel.querySelector("h2");
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function paginate(container, controls, label, key = container) {
+    const pages = [...container.children];
+    let index = Math.min(pageIndexes.get(key) ?? 0, Math.max(0, pages.length - 1));
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    const previous = document.createElement("button");
+    const next = document.createElement("button");
+    for (const [button, text, step] of [[previous, "Previous", -1], [next, "Next", 1]]) {
+      button.type = "button";
+      button.textContent = text;
+      button.setAttribute("aria-label", `${text} ${label.toLowerCase()}`);
+      button.addEventListener("click", () => {
+        index += step;
+        update();
+        if (button.disabled) (step < 0 ? next : previous).focus();
+      });
+    }
+    function update() {
+      pageIndexes.set(key, index);
+      pages.forEach((page, position) => { page.hidden = position !== index; });
+      status.textContent = `${label} ${index + 1} of ${pages.length}`;
+      previous.disabled = index === 0;
+      next.disabled = index + 1 >= pages.length;
+    }
+    controls.replaceChildren(status, previous, next);
+    controls.hidden = !pages.length;
+    update();
   }
 
   function renderMessage() {
@@ -201,6 +246,7 @@
         }
         renderModels();
         scheduleChange();
+        [...el.models.children].find((entry) => entry.dataset.id === model.id)?.querySelector(".model-picker")?.focus();
       });
       [
         [name, "name"],
@@ -229,19 +275,23 @@
       card.querySelector(".add-size-button").addEventListener("click", () => {
         const expected = Core.expectedThickness(model.name);
         model.sizes.push(Core.createSize({ thickness: expected || "" }));
+        pageIndexes.set(model, model.sizes.length - 1);
         renderModels();
         scheduleChange();
-        el.models.querySelector(`[data-id="${model.id}"] .size-row:last-child .size-length`)?.focus();
+        const activeCard = [...el.models.children].find((entry) => !entry.hidden);
+        activeCard?.querySelector(".size-row:not([hidden]) .size-length")?.focus();
       });
       model.sizes.forEach((size) => renderSize(model, size, sizes));
+      paginate(sizes, card.querySelector(".size-pager"), "Size", model);
       el.models.append(card);
     }
+    paginate(el.models, document.querySelector("#orderModelPager"), "Model");
     renderMessage();
   }
 
   function renderCatalog() {
     el.catalogEditor.replaceChildren();
-    el.catalogCount.textContent = `${workspace.catalog.length} ${workspace.catalog.length === 1 ? "model" : "models"}`;
+    document.querySelector("#orderCatalogEmpty").hidden = workspace.catalog.length > 0;
     for (const model of workspace.catalog) {
       const row = el.catalogTemplate.content.firstElementChild.cloneNode(true);
       row.dataset.id = model.id;
@@ -270,6 +320,7 @@
       });
       el.catalogEditor.append(row);
     }
+    paginate(el.catalogEditor, document.querySelector("#orderCatalogPager"), "Model");
   }
 
   function orderTitle(order) {
@@ -302,9 +353,10 @@
         workspace.draft = Core.clone(order.draft);
         workspace.draft.name = `${orderTitle(order)} copy`;
         workspace.draft.updatedAt = new Date().toISOString();
+        pageIndexes.set(el.models, 0);
         renderAll();
         scheduleChange();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        setOrderFrame("draft", true);
       });
       remove.addEventListener("click", () => {
         if (!window.confirm(`Delete the saved order “${orderTitle(order)}”?`)) return;
@@ -316,6 +368,7 @@
       row.append(info, actions);
       el.savedOrders.append(row);
     });
+    paginate(el.savedOrders, document.querySelector("#orderSavedPager"), "Order");
   }
 
   function renderAll() {
@@ -439,19 +492,31 @@
     }
   }
 
-  async function copyMessage(button) {
+  function canUseDraft() {
     const errors = Core.validateDraft(workspace.draft);
-    if (errors.length) {
-      setStatus(errors[0], "error");
-      el.models.querySelector("input")?.focus();
-      return;
+    if (!errors.length) return true;
+    const modelIndex = workspace.draft.models.findIndex((model) => Core.validateDraft({ models: [model] }).length);
+    if (modelIndex >= 0) {
+      const model = workspace.draft.models[modelIndex];
+      const sizeIndex = model.sizes.findIndex((size) => Core.validateDraft({ models: [{ ...model, sizes: [size] }] }).length);
+      pageIndexes.set(el.models, modelIndex);
+      pageIndexes.set(model, Math.max(0, sizeIndex));
+      renderModels();
     }
+    setStatus(errors[0], "error");
+    setOrderFrame("draft", true);
+    return false;
+  }
+
+  async function copyMessage(button) {
+    if (!canUseDraft()) return;
     const original = button.textContent;
     try {
       await navigator.clipboard.writeText(el.message.value);
       button.textContent = "Copied";
       setStatus("Order message copied", "success");
     } catch {
+      setOrderFrame("message");
       el.message.focus();
       el.message.select();
       setStatus("Text selected · choose Copy on your device", "warning");
@@ -460,6 +525,9 @@
   }
 
   el.appButtons.forEach((button) => button.addEventListener("click", () => setView(button.dataset.appView)));
+  el.orderWorkspace.querySelectorAll("[data-order-frame]").forEach((button) => {
+    button.addEventListener("click", () => setOrderFrame(button.dataset.orderFrame));
+  });
   [
     [el.greeting, "greeting"],
     [el.intro, "intro"],
@@ -473,22 +541,20 @@
     const model = Core.modelFromCatalog(workspace.catalog[0]);
     model.sizes.push(Core.createSize({ thickness: Core.expectedThickness(model.name) || "" }));
     workspace.draft.models.push(model);
+    pageIndexes.set(el.models, workspace.draft.models.length - 1);
     renderModels();
     scheduleChange();
     el.models.lastElementChild?.querySelector(".model-picker")?.focus();
   });
   document.querySelector("#addCatalogModelButton").addEventListener("click", () => {
     workspace.catalog.push({ id: Core.makeId("catalog"), name: "New mattress model", description: "", referencePrice: "" });
+    pageIndexes.set(el.catalogEditor, workspace.catalog.length - 1);
     renderCatalog();
     scheduleChange();
     el.catalogEditor.lastElementChild?.querySelector(".catalog-name")?.focus();
   });
   document.querySelector("#saveOrderButton").addEventListener("click", () => {
-    const errors = Core.validateDraft(workspace.draft);
-    if (errors.length) {
-      setStatus(errors[0], "error");
-      return;
-    }
+    if (!canUseDraft()) return;
     const now = new Date().toISOString();
     workspace.orders.push({
       id: Core.makeId("order"),
@@ -496,6 +562,7 @@
       savedAt: now,
       draft: Core.clone({ ...workspace.draft, updatedAt: now }),
     });
+    pageIndexes.set(el.savedOrders, 0);
     renderSavedOrders();
     scheduleChange();
     setStatus("Order saved as a reusable snapshot", "success");

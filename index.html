@@ -220,7 +220,17 @@
     </main>
 
     <main class="order-workspace no-print" id="orderWorkspace" hidden>
-      <section class="order-editor" aria-label="Order request editor">
+      <nav class="order-frames" aria-label="Order screens">
+        <button type="button" data-order-frame="draft" aria-controls="orderDraftFrame" aria-pressed="true">Draft</button>
+        <button type="button" data-order-frame="details" aria-controls="orderDetailsFrame" aria-pressed="false">Details</button>
+        <button type="button" data-order-frame="message" aria-controls="orderMessageFrame" aria-pressed="false">Message</button>
+        <button type="button" data-order-frame="saved" aria-controls="orderSavedFrame" aria-pressed="false">Saved</button>
+        <button type="button" data-order-frame="catalog" aria-controls="orderCatalogFrame" aria-pressed="false">Catalogue</button>
+      </nav>
+      <div class="order-status-bar">
+        <span class="sync-status" id="syncStatus" role="status">Syncing…</span>
+        <strong class="piece-count" id="orderPieceCount">0 Pcs</strong>
+      </div>
         <div class="conflict-panel" id="conflictPanel" role="alert" hidden>
           <div>
             <strong>A newer shared version is available</strong>
@@ -232,16 +242,9 @@
           </div>
         </div>
 
-        <section class="order-panel">
+        <section class="order-panel" id="orderDetailsFrame" data-order-panel="details" aria-labelledby="orderDetailsTitle" hidden>
           <div class="section-heading">
-            <div>
-              <span class="eyebrow">Message</span>
-              <h2>Order details</h2>
-            </div>
-            <div class="order-heading-status">
-              <span class="sync-status" id="syncStatus" role="status" aria-live="polite">Syncing…</span>
-              <strong class="piece-count" id="orderPieceCount">0 Pcs</strong>
-            </div>
+            <h2 id="orderDetailsTitle">Order details</h2>
           </div>
           <div class="field-grid">
             <label class="field">
@@ -259,50 +262,43 @@
           </div>
         </section>
 
-        <section class="order-panel">
+        <section class="order-panel" id="orderDraftFrame" data-order-panel="draft" aria-labelledby="orderDraftTitle">
           <div class="section-heading">
-            <div>
-              <span class="eyebrow">Mattresses</span>
-              <h2>Models and sizes</h2>
-            </div>
+            <h2 id="orderDraftTitle">Models and sizes</h2>
             <button class="button button-add" id="addOrderModelButton" type="button">+ Add model</button>
           </div>
+          <div id="orderModelPager" class="order-pager"></div>
           <div id="orderModels" class="order-models"></div>
           <p class="empty-state" id="orderModelsEmpty">Add a mattress model to start the request.</p>
+          <div class="order-primary-actions">
+            <button class="button button-outline" id="saveOrderButton" type="button">Save order</button>
+            <button class="button button-primary-dark" id="copyOrderButton" type="button">Copy message</button>
+          </div>
         </section>
 
-        <div class="order-primary-actions">
-          <button class="button button-secondary" id="saveOrderButton" type="button">Save order</button>
-          <button class="button button-primary-dark" id="copyOrderButton" type="button">Copy message</button>
-        </div>
-
-        <details class="order-panel settings-panel">
-          <summary>
-            <span><span class="eyebrow">Settings</span><strong>Saved orders</strong></span>
+        <section class="order-panel" id="orderSavedFrame" data-order-panel="saved" aria-labelledby="orderSavedTitle" hidden>
+          <div class="section-heading">
+            <h2 id="orderSavedTitle">Saved orders</h2>
             <span id="savedOrderCount">0 saved</span>
-          </summary>
+          </div>
+          <div id="orderSavedPager" class="order-pager"></div>
           <div id="savedOrders" class="saved-list"></div>
           <p class="empty-state" id="savedOrdersEmpty">No saved orders yet.</p>
-        </details>
+        </section>
 
-        <details class="order-panel settings-panel">
-          <summary>
-            <span><span class="eyebrow">Settings</span><strong>Mattress catalog</strong></span>
-            <span id="catalogCount">13 models</span>
-          </summary>
-          <div class="catalog-actions">
+        <section class="order-panel" id="orderCatalogFrame" data-order-panel="catalog" aria-labelledby="orderCatalogTitle" hidden>
+          <div class="section-heading">
+            <h2 id="orderCatalogTitle">Mattress catalogue</h2>
             <button class="button button-add" id="addCatalogModelButton" type="button">+ New model</button>
           </div>
+          <div id="orderCatalogPager" class="order-pager"></div>
           <div id="catalogEditor" class="catalog-editor"></div>
-        </details>
-      </section>
+          <p class="empty-state" id="orderCatalogEmpty" hidden>Add a model to start your catalogue.</p>
+        </section>
 
-      <section class="order-preview" aria-label="Generated order message">
+      <section class="order-preview" id="orderMessageFrame" data-order-panel="message" aria-labelledby="orderMessageTitle" hidden>
         <div class="order-preview-heading">
-          <div>
-            <span class="eyebrow">WhatsApp-ready</span>
-            <h2>Order message</h2>
-          </div>
+          <h2 id="orderMessageTitle">Order message</h2>
           <button class="button button-primary-dark" id="copyPreviewButton" type="button">Copy</button>
         </div>
         <textarea id="orderMessage" readonly aria-label="Generated order message"></textarea>
@@ -346,7 +342,7 @@
       <article class="order-model-card">
         <div class="model-card-heading">
           <label class="field model-picker-field">
-            <span>Saved model</span>
+            <span>Mattress model</span>
             <select class="model-picker"></select>
           </label>
           <button class="remove-item remove-order-model" type="button" title="Remove model" aria-label="Remove model">×</button>
@@ -355,16 +351,19 @@
           <span>Model name</span>
           <input class="order-model-name" type="text" autocomplete="off" />
         </label>
-        <label class="field">
-          <span>Construction / description</span>
-          <textarea class="order-model-description" rows="3"></textarea>
-        </label>
-        <label class="field reference-price-field">
-          <span>Optional reference price</span>
-          <input class="order-model-price" type="text" inputmode="decimal" autocomplete="off" placeholder="Optional past reference" />
-        </label>
+        <details class="order-model-specs">
+          <summary>Construction and reference price</summary>
+          <label class="field">
+            <span>Construction / description</span>
+            <textarea class="order-model-description" rows="3"></textarea>
+          </label>
+          <label class="field reference-price-field">
+            <span>Optional reference price</span>
+            <input class="order-model-price" type="text" inputmode="decimal" autocomplete="off" placeholder="Optional past reference" />
+          </label>
+        </details>
         <div class="size-heading">
-          <strong>Sizes</strong>
+          <div class="order-pager size-pager"></div>
           <button class="button button-add add-size-button" type="button">+ Add size</button>
         </div>
         <div class="size-rows"></div>
@@ -373,9 +372,9 @@
 
     <template id="sizeRowTemplate">
       <div class="size-row">
-        <label class="field"><span>Length</span><input class="size-length" type="number" min="1" step="0.5" inputmode="decimal" /></label>
-        <label class="field"><span>Width</span><input class="size-width" type="number" min="1" step="0.5" inputmode="decimal" /></label>
-        <label class="field"><span>Thickness</span><input class="size-thickness" type="number" min="1" step="0.5" inputmode="decimal" /></label>
+        <label class="field"><span>Length (in)</span><input class="size-length" type="number" min="1" step="0.5" inputmode="decimal" /></label>
+        <label class="field"><span>Width (in)</span><input class="size-width" type="number" min="1" step="0.5" inputmode="decimal" /></label>
+        <label class="field"><span>Depth (in)</span><input class="size-thickness" type="number" min="1" step="0.5" inputmode="decimal" /></label>
         <label class="field"><span>Qty</span><input class="size-qty" type="number" min="1" step="1" inputmode="numeric" /></label>
         <label class="field"><span>Colour</span><input class="size-colour" type="text" autocomplete="off" placeholder="Optional" /></label>
         <label class="field"><span>Note</span><input class="size-note" type="text" autocomplete="off" placeholder="Optional" /></label>
