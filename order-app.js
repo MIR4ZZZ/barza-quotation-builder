@@ -266,15 +266,60 @@
         renderModels();
         scheduleChange();
       });
-      card.querySelector(".add-size-button").addEventListener("click", () => {
+      function addSize(length = "") {
+        card.querySelector(".next-size-prompt")?.remove();
         const expected = Core.expectedThickness(model.name);
-        const size = Core.createSize({ thickness: expected || "" });
+        const size = Core.createSize({ length, thickness: expected || "" });
         model.sizes.push(size);
         collapsedSizes.delete(model);
         showSizes(true);
         const row = renderSize(model, size, sizes);
         scheduleChange();
-        row.querySelector(".size-length").focus();
+        row.querySelector(length ? ".size-width" : ".size-length").focus();
+      }
+      card.querySelector(".add-size-button").addEventListener("click", () => addSize());
+
+      card.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const field = event.target;
+        if (!field.matches(".size-note") || field.closest(".size-row").nextElementSibling) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.repeat) return;
+
+        const existing = card.querySelector(".next-size-length");
+        if (existing) {
+          existing.focus();
+          return;
+        }
+        const prompt = document.createElement("label");
+        prompt.className = "field next-size-prompt";
+        const title = document.createElement("span");
+        title.textContent = "Next size length (in) · Enter blank to skip";
+        const length = document.createElement("input");
+        length.className = "next-size-length";
+        length.type = "number";
+        length.inputMode = "decimal";
+        length.enterKeyHint = "next";
+        length.min = "1";
+        length.step = "0.5";
+        prompt.append(title, length);
+        sizes.after(prompt);
+        length.focus();
+        length.addEventListener("keydown", (keyEvent) => {
+          if (keyEvent.key !== "Enter" || keyEvent.isComposing) return;
+          keyEvent.preventDefault();
+          keyEvent.stopPropagation();
+          if (keyEvent.repeat || !length.reportValidity()) return;
+          const value = length.value;
+          prompt.remove();
+          if (value) {
+            addSize(value);
+          } else {
+            const nextPicker = card.nextElementSibling?.querySelector(".model-picker");
+            (nextPicker || document.querySelector("#addOrderModelButton")).focus();
+          }
+        });
       });
       model.sizes.forEach((size) => renderSize(model, size, sizes));
       cards.append(card);
@@ -597,14 +642,8 @@
     event.preventDefault();
     if (event.repeat) return;
 
-    if (field.matches(".size-note") && !field.closest(".size-row").nextElementSibling) {
-      const nextModel = card.nextElementSibling?.querySelector(".model-picker");
-      (nextModel || draftPanel.querySelector("#addOrderModelButton")).focus();
-      return;
-    }
-
     const fields = [...draftPanel.querySelectorAll(entryFieldSelector)].filter((input) =>
-      !input.closest("[hidden], details:not([open])") && input.getClientRects().length > 0,
+      !input.closest("[hidden], details:not([open]), .next-size-prompt") && input.getClientRects().length > 0,
     );
     const next = fields[fields.indexOf(field) + 1];
     const addSize = card?.querySelector(".add-size-button");

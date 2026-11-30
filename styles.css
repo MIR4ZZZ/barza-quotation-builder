@@ -1708,6 +1708,15 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   margin-top: 0;
 }
 
+.next-size-prompt {
+  max-width: 280px;
+  margin-top: 12px;
+}
+
+.size-rows[hidden] + .next-size-prompt {
+  display: none;
+}
+
 #orderWorkspace .size-row .field {
   font-size: 12px;
 }
