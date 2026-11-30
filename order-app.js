@@ -166,6 +166,11 @@
       colour: row.querySelector(".size-colour"),
       note: row.querySelector(".size-note"),
     };
+    const catalogDepth = model.catalogId ? Core.expectedThickness(model.name) : null;
+    if (catalogDepth && (size.thickness === "" || size.thickness == null)) size.thickness = catalogDepth;
+    const usesCatalogDepth = catalogDepth !== null && Number(size.thickness) === catalogDepth;
+    fields.thickness.closest("label").hidden = usesCatalogDepth;
+    row.classList.toggle("uses-catalog-depth", usesCatalogDepth);
     Object.entries(fields).forEach(([key, input]) => {
       input.value = size[key];
       input.addEventListener("input", () => {
@@ -380,11 +385,18 @@
 
       const picker = modelSearch(card.querySelector(".model-picker"), model, (selected) => {
         const changed = model.catalogId !== selected.id;
+        const previousDepth = model.catalogId ? Core.expectedThickness(model.name) : null;
         model.catalogId = selected.id;
         if (changed && selected.id) {
           model.name = selected.name;
           model.description = selected.description;
           model.referencePrice = selected.referencePrice;
+          const depth = Core.expectedThickness(model.name);
+          if (depth && previousDepth) {
+            for (const size of model.sizes) {
+              if (Number(size.thickness) === previousDepth) size.thickness = depth;
+            }
+          }
         }
         let updated = card;
         if (changed) {
@@ -793,7 +805,8 @@
         const adjacent = up ? row.previousElementSibling : row.nextElementSibling;
         if (adjacent?.matches(".size-row")) {
           const column = [...row.querySelectorAll("input")].indexOf(field);
-          adjacent.querySelectorAll("input")[column]?.focus();
+          const target = adjacent.querySelectorAll("input")[column];
+          (target?.closest("[hidden]") ? adjacent.querySelector(".size-width") : target)?.focus();
         } else {
           arrowReachedModel = true;
           const model = up ? card : card.nextElementSibling;

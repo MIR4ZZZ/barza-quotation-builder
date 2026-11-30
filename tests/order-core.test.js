@@ -46,6 +46,13 @@ test("accepts unusual custom sizes and warns without changing a mismatched thick
   assert.equal(size.thickness, 5);
 });
 
+test("reads catalogue depth in common inch notations", () => {
+  for (const suffix of ['"', "''", "”", "″", " inches"]) {
+    assert.equal(Core.expectedThickness(`Goodfeel Foam 4${suffix}`), 4);
+  }
+  assert.equal(Core.expectedThickness("Goodfeel Foam 4 models"), null);
+});
+
 test("shows only an explicitly supplied model reference price", () => {
   const draft = draftFromQuantities([[2], [3]]);
   draft.models[0].referencePrice = "1234 + GST";

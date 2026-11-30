@@ -156,8 +156,8 @@
   }
 
   function expectedThickness(modelName) {
-    const match = String(modelName || "").match(/(?:^|\s)(\d+(?:\.\d+)?)\s*[\u201d"]/i);
-    return match ? Number(match[1]) : null;
+    const match = String(modelName || "").match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*(?:[\u201d\u2033"]|''|\u2019\u2019|in(?:ch(?:es)?)?\b)/i);
+    return match && Number(match[1]) > 0 ? Number(match[1]) : null;
   }
 
   function thicknessWarning(modelName, thickness) {
