@@ -223,8 +223,7 @@
   }
 
   function renderModels() {
-    el.models.replaceChildren();
-    el.modelsEmpty.hidden = workspace.draft.models.length > 0;
+    const cards = document.createDocumentFragment();
     for (const model of workspace.draft.models) {
       const card = el.modelTemplate.content.firstElementChild.cloneNode(true);
       card.dataset.id = model.id;
@@ -233,7 +232,15 @@
       const description = card.querySelector(".order-model-description");
       const price = card.querySelector(".order-model-price");
       const sizes = card.querySelector(".size-rows");
-      const sizeToggle = card.querySelector(".size-toggle");
+      let sizeToggle = card.querySelector(".size-toggle");
+      // Older cached pages have a size pager in this position.
+      if (!sizeToggle) {
+        sizeToggle = document.createElement("button");
+        sizeToggle.type = "button";
+        sizeToggle.className = "size-toggle";
+        card.querySelector(".size-pager")?.remove();
+        card.querySelector(".size-heading").prepend(sizeToggle);
+      }
       sizes.id = Core.makeId("size-list");
       sizeToggle.setAttribute("aria-controls", sizes.id);
       function showSizes(expanded) {
@@ -300,8 +307,10 @@
         row.querySelector(".size-length").focus();
       });
       model.sizes.forEach((size) => renderSize(model, size, sizes));
-      el.models.append(card);
+      cards.append(card);
     }
+    el.models.replaceChildren(cards);
+    el.modelsEmpty.hidden = workspace.draft.models.length > 0;
     paginate(el.models, document.querySelector("#orderModelPager"), "Model");
     renderMessage();
   }
@@ -491,10 +500,16 @@
       dirty = false;
       conflict = null;
       saveLocal();
-      renderAll();
-      setStatus("Shared workspace is up to date", "success");
     } catch {
       setStatus("Offline · changes remain saved on this device", "warning");
+      return;
+    }
+    try {
+      renderAll();
+      setStatus("Shared workspace is up to date", "success");
+    } catch (error) {
+      console.error("Shared workspace loaded but could not be displayed", error);
+      setStatus("Shared data loaded · refresh to reopen the editor", "error");
     }
   }
 
