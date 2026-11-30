@@ -1510,8 +1510,7 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   border-bottom: 1px solid var(--gray-200);
 }
 
-.order-frames button,
-.order-pager button {
+.order-frames button {
   min-height: 36px;
   padding: 4px 8px;
   border: 1px solid transparent;
@@ -1526,15 +1525,10 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   background: white;
 }
 
-.order-status-bar,
-.order-pager {
+.order-status-bar {
   display: flex;
   align-items: center;
-  gap: 4px;
   min-width: 0;
-}
-
-.order-status-bar {
   justify-content: space-between;
   gap: 12px;
 }
@@ -1570,32 +1564,15 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   font-weight: 600;
 }
 
-.order-pager {
-  margin-bottom: 8px;
-  padding-block: 4px;
-  border-block: 1px solid var(--gray-200);
-}
-
-.order-pager span {
-  flex: 1;
-  color: var(--gray-500);
-  font-size: 13px;
-}
-
-.order-pager button {
-  border-color: var(--gray-200);
-  border-radius: 6px;
-}
-
-.order-pager button:disabled {
-  opacity: .56;
-  cursor: default;
-}
-
 #orderWorkspace :is(.order-model-card, .catalog-row, .size-row) {
   padding: 0;
   border: 0;
   background: transparent;
+}
+
+#orderWorkspace .order-model-card + .order-model-card {
+  padding-top: 12px;
+  border-top: 1px solid var(--gray-200);
 }
 
 .order-catalog-table {
@@ -1788,8 +1765,7 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
     padding-top: 4px;
   }
 
-  .order-frames button,
-  .order-pager button {
+  .order-frames button {
     min-height: 44px;
     padding-inline: 4px;
     font-size: 12px;

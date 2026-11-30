@@ -14,7 +14,6 @@
   let syncTimer;
   let conflict = null;
   let editingCatalogId = null;
-  const pageIndexes = new WeakMap();
   const collapsedSizes = new WeakSet();
 
   const el = {
@@ -116,35 +115,6 @@
       }
     });
     window.scrollTo(0, 0);
-  }
-
-  function paginate(container, controls, label) {
-    const pages = [...container.children];
-    let index = Math.min(pageIndexes.get(container) ?? 0, Math.max(0, pages.length - 1));
-    const status = document.createElement("span");
-    status.setAttribute("role", "status");
-    const previous = document.createElement("button");
-    const next = document.createElement("button");
-    for (const [button, text, step] of [[previous, "Previous", -1], [next, "Next", 1]]) {
-      button.type = "button";
-      button.textContent = text;
-      button.setAttribute("aria-label", `${text} ${label.toLowerCase()}`);
-      button.addEventListener("click", () => {
-        index += step;
-        update();
-        if (button.disabled) (step < 0 ? next : previous).focus();
-      });
-    }
-    function update() {
-      pageIndexes.set(container, index);
-      pages.forEach((page, position) => { page.hidden = position !== index; });
-      status.textContent = `${label} ${index + 1} of ${pages.length}`;
-      previous.disabled = index === 0;
-      next.disabled = index + 1 >= pages.length;
-    }
-    controls.replaceChildren(status, previous, next);
-    controls.hidden = !pages.length;
-    update();
   }
 
   function renderMessage() {
@@ -311,7 +281,7 @@
     }
     el.models.replaceChildren(cards);
     el.modelsEmpty.hidden = workspace.draft.models.length > 0;
-    paginate(el.models, document.querySelector("#orderModelPager"), "Model");
+    document.querySelector("#orderModelPager")?.remove();
     renderMessage();
   }
 
@@ -402,7 +372,6 @@
         workspace.draft = Core.clone(order.draft);
         workspace.draft.name = `${orderTitle(order)} copy`;
         workspace.draft.updatedAt = new Date().toISOString();
-        pageIndexes.set(el.models, 0);
         renderAll();
         scheduleChange();
         setOrderFrame("draft", true);
@@ -554,13 +523,14 @@
     if (modelIndex >= 0) {
       const model = workspace.draft.models[modelIndex];
       sizeIndex = model.sizes.findIndex((size) => Core.validateDraft({ models: [{ ...model, sizes: [size] }] }).length);
-      pageIndexes.set(el.models, modelIndex);
       collapsedSizes.delete(model);
       renderModels();
     }
     setStatus(errors[0], "error");
     setOrderFrame("draft", true);
-    if (sizeIndex >= 0) el.models.children[modelIndex]?.querySelectorAll(".size-length")[sizeIndex]?.focus();
+    const card = el.models.children[modelIndex];
+    if (sizeIndex >= 0) card?.querySelectorAll(".size-length")[sizeIndex]?.focus();
+    else card?.querySelector(".model-picker")?.focus();
     return false;
   }
 
@@ -597,7 +567,6 @@
     const model = Core.modelFromCatalog(workspace.catalog[0]);
     model.sizes.push(Core.createSize({ thickness: Core.expectedThickness(model.name) || "" }));
     workspace.draft.models.push(model);
-    pageIndexes.set(el.models, workspace.draft.models.length - 1);
     renderModels();
     scheduleChange();
     el.models.lastElementChild?.querySelector(".model-picker")?.focus();
