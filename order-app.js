@@ -610,10 +610,36 @@
 
   const draftPanel = document.querySelector("#orderDraftFrame");
   const entryFieldSelector = 'input[type="text"]:not([readonly]):not(:disabled), input[type="number"]:not([readonly]):not(:disabled)';
+  let backspaceMoved = false;
   draftPanel.addEventListener("keydown", (event) => {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const field = event.target;
     const card = field.closest(".order-model-card");
+    if (event.key === "Backspace" && field.matches(entryFieldSelector)) {
+      if (!event.repeat) backspaceMoved = false;
+      if (backspaceMoved) {
+        event.preventDefault();
+        return;
+      }
+      if (field.value || field.validity.badInput) return;
+      event.preventDefault();
+      if (event.repeat) return;
+
+      if (field.matches(".next-size-length")) {
+        field.closest(".next-size-prompt").remove();
+        card.querySelector(".size-row:last-child .size-note").focus();
+        backspaceMoved = true;
+        return;
+      }
+
+      const fields = visibleDraftFields(`${entryFieldSelector}, .model-picker`);
+      const previous = fields[fields.indexOf(field) - 1];
+      if (previous) {
+        previous.focus();
+        backspaceMoved = true;
+      }
+      return;
+    }
     if (field.matches(".model-picker")) {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
@@ -642,13 +668,17 @@
     event.preventDefault();
     if (event.repeat) return;
 
-    const fields = [...draftPanel.querySelectorAll(entryFieldSelector)].filter((input) =>
-      !input.closest("[hidden], details:not([open]), .next-size-prompt") && input.getClientRects().length > 0,
-    );
+    const fields = visibleDraftFields(entryFieldSelector);
     const next = fields[fields.indexOf(field) + 1];
     const addSize = card?.querySelector(".add-size-button");
     (next || addSize || draftPanel.querySelector("#addOrderModelButton"))?.focus();
   });
+
+  function visibleDraftFields(selector) {
+    return [...draftPanel.querySelectorAll(selector)].filter((field) =>
+      !field.closest("[hidden], details:not([open]), .next-size-prompt") && field.getClientRects().length > 0,
+    );
+  }
 
   document.querySelector("#addOrderModelButton").addEventListener("click", () => {
     const model = Core.modelFromCatalog(workspace.catalog[0]);
