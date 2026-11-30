@@ -15,6 +15,7 @@
   let conflict = null;
   let editingCatalogId = null;
   const collapsedSizes = new WeakSet();
+  let positionOpenModelList;
 
   const el = {
     appTitle: document.querySelector("#appTitle"),
@@ -197,8 +198,37 @@
     let matches = [];
     let active = -1;
     const selectedName = () => model.name || "Custom / unsaved model";
+    function positionList() {
+      if (!picker.isConnected) {
+        if (positionOpenModelList === positionList) positionOpenModelList = undefined;
+        return;
+      }
+      const input = picker.getBoundingClientRect();
+      const cardHeader = heading.getBoundingClientRect();
+      const draft = heading.closest("#orderDraftFrame").getBoundingClientRect();
+      const viewportTop = window.visualViewport?.offsetTop ?? 0;
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const viewportBottom = viewportTop + viewportHeight;
+      const side = window.matchMedia("(min-width: 801px)").matches;
+      const width = side ? Math.min(320, cardHeader.width * 0.36) : cardHeader.width;
+      const below = viewportBottom - input.bottom - 12;
+      const above = input.top - viewportTop - 12;
+      const placeAbove = !side && below < 140 && above > below;
+      const height = Math.min(248, side ? viewportHeight - 16 : Math.max(0, placeAbove ? above : below));
+
+      list.style.width = `${width}px`;
+      list.style.left = `${side ? cardHeader.right - width : cardHeader.left}px`;
+      list.style.maxHeight = `${height}px`;
+      const top = side
+        ? Math.max(viewportTop + 8, Math.min(input.top, viewportBottom - list.offsetHeight - 8))
+        : placeAbove ? input.top - list.offsetHeight - 6 : input.bottom + 6;
+      list.style.top = `${top}px`;
+      list.style.visibility = input.bottom <= Math.max(draft.top, viewportTop)
+        || input.top >= Math.min(draft.bottom, viewportBottom) ? "hidden" : "";
+    }
     function close() {
       list.hidden = true;
+      if (positionOpenModelList === positionList) positionOpenModelList = undefined;
       picker.value = selectedName();
       picker.setAttribute("aria-expanded", "false");
       picker.removeAttribute("aria-activedescendant");
@@ -246,6 +276,8 @@
         list.append(empty);
       }
       list.hidden = false;
+      positionOpenModelList = positionList;
+      positionList();
       picker.setAttribute("aria-expanded", "true");
       const current = preferCurrent ? matches.findIndex((option) => option.id === model.catalogId) : -1;
       highlight(matches.length ? Math.max(0, current) : -1, preferCurrent && current > 0);
@@ -289,6 +321,13 @@
     });
     return picker;
   }
+
+  window.addEventListener("scroll", (event) => {
+    if (!event.target.classList?.contains("model-options")) positionOpenModelList?.();
+  }, true);
+  window.addEventListener("resize", () => positionOpenModelList?.());
+  window.visualViewport?.addEventListener("resize", () => positionOpenModelList?.());
+  window.visualViewport?.addEventListener("scroll", () => positionOpenModelList?.());
 
   function renderModels() {
     const cards = document.createDocumentFragment();

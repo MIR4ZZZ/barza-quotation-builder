@@ -461,23 +461,21 @@ button {
   min-width: 0;
 }
 
-.model-card-heading:has(.model-options:not([hidden])) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(200px, 38%);
-  align-items: start;
-}
-
-.model-card-heading:has(.model-options:not([hidden])) .remove-order-model {
-  margin-top: 20px;
+@media (min-width: 801px) {
+  .model-card-heading:has(.model-options:not([hidden])) {
+    padding-right: calc(min(320px, 36%) + 12px);
+  }
 }
 
 .model-options {
-  max-height: min(248px, 38dvh);
+  position: fixed;
+  z-index: 30;
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--gray-200);
   border-radius: 8px;
   background: white;
+  box-shadow: 0 8px 24px rgba(20, 30, 40, 0.16);
   font-size: 13px;
 }
 
@@ -496,15 +494,6 @@ button {
 }
 
 @media (max-width: 720px) {
-  .model-card-heading:has(.model-options:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px;
-  }
-
-  .model-options {
-    grid-column: 1 / -1;
-  }
-
   .model-options [role="option"] {
     min-height: 44px;
     padding-block: 12px;
