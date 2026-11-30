@@ -222,14 +222,12 @@
       }
     }
     function search(preferCurrent = false) {
-      const query = picker.value.trim().toLowerCase();
+      const query = picker.value.trim().toLowerCase().replace(/\s+/g, " ");
       const options = [...workspace.catalog, { id: "", name: "Custom / unsaved model" }];
-      matches = options.filter((option) => (option.name || "Unnamed model").toLowerCase().includes(query));
-      if (!matches.length && query.length >= 3) {
-        matches = options.filter((option) => option.id && option.name?.toLowerCase().split(/\s+/).some((word) =>
-          word.length >= query.length && [...query].filter((letter, i) => word[i] !== letter).length === 1,
-        ));
-      }
+      matches = options.filter((option) => {
+        const name = (option.name || "Unnamed model").toLowerCase().replace(/\s+/g, " ");
+        return name.startsWith(query) || name.includes(` ${query}`);
+      });
       list.replaceChildren();
       matches.forEach((option, i) => {
         const row = document.createElement("div");
