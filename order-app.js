@@ -103,18 +103,31 @@
     window.scrollTo(0, 0);
   }
 
-  function setOrderFrame(frame, moveFocus = false) {
+  const splitOrderView = window.matchMedia("(min-width: 1100px)");
+  let activeOrderFrame = "draft";
+
+  function updateOrderFrames() {
+    if (splitOrderView.matches && activeOrderFrame === "message") activeOrderFrame = "draft";
+    const showPreview = splitOrderView.matches && activeOrderFrame === "draft";
+    el.orderWorkspace.dataset.activeOrderFrame = activeOrderFrame;
     el.orderWorkspace.querySelectorAll("[data-order-frame]").forEach((button) => {
-      button.setAttribute("aria-pressed", String(button.dataset.orderFrame === frame));
+      button.hidden = splitOrderView.matches && button.dataset.orderFrame === "message";
+      button.setAttribute("aria-pressed", String(button.dataset.orderFrame === activeOrderFrame));
     });
     el.orderWorkspace.querySelectorAll("[data-order-panel]").forEach((panel) => {
-      panel.hidden = panel.dataset.orderPanel !== frame;
-      if (!panel.hidden && moveFocus) {
-        const heading = panel.querySelector("h2");
-        heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
-      }
+      panel.hidden = panel.dataset.orderPanel !== activeOrderFrame
+        && !(showPreview && panel.dataset.orderPanel === "message");
     });
+  }
+
+  function setOrderFrame(frame, moveFocus = false) {
+    activeOrderFrame = frame;
+    updateOrderFrames();
+    if (moveFocus) {
+      const heading = el.orderWorkspace.querySelector(`[data-order-panel="${activeOrderFrame}"] h2`);
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
     window.scrollTo(0, 0);
   }
 
@@ -914,6 +927,8 @@
     await pushRemote();
   });
 
+  splitOrderView.addEventListener("change", updateOrderFrames);
+  updateOrderFrames();
   renderAll();
   setView("quotation");
   if (sessionToken()) {

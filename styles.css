@@ -1801,6 +1801,35 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   }
 }
 
+@media (min-width: 1100px) {
+  #orderWorkspace[data-active-order-frame="draft"] {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(300px, 3fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  #orderWorkspace[data-active-order-frame="draft"]:has(.conflict-panel:not([hidden])) {
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+
+  #orderWorkspace > :is(.order-frames, .order-status-bar, .conflict-panel) {
+    grid-column: 1 / -1;
+  }
+
+  #orderWorkspace .order-frames {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #orderWorkspace[data-active-order-frame="draft"] #copyOrderButton {
+    display: none;
+  }
+
+  #orderWorkspace #orderMessage {
+    min-height: 120px;
+  }
+}
+
 @media (max-width: 720px) {
   body[data-app-view="order"] > .app-header {
     grid-template-columns: 1fr;
