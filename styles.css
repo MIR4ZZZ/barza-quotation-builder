@@ -458,6 +458,57 @@ button {
 
 .model-picker-field {
   flex: 1;
+  min-width: 0;
+}
+
+.model-card-heading:has(.model-options:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(200px, 38%);
+  align-items: start;
+}
+
+.model-card-heading:has(.model-options:not([hidden])) .remove-order-model {
+  margin-top: 20px;
+}
+
+.model-options {
+  max-height: min(248px, 38dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: white;
+  font-size: 13px;
+}
+
+.model-options [role="option"],
+.model-options-empty {
+  padding: 8px 12px;
+}
+
+.model-options [role="option"] {
+  cursor: pointer;
+}
+
+.model-options [aria-selected="true"] {
+  background: var(--navy);
+  color: white;
+}
+
+@media (max-width: 720px) {
+  .model-card-heading:has(.model-options:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .model-options {
+    grid-column: 1 / -1;
+  }
+
+  .model-options [role="option"] {
+    min-height: 44px;
+    padding-block: 12px;
+  }
 }
 
 .reference-price-field {

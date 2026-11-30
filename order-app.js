@@ -176,20 +176,120 @@
     return row;
   }
 
-  function catalogOptions(select, selectedId) {
-    select.replaceChildren();
-    for (const model of workspace.catalog) {
-      const option = document.createElement("option");
-      option.value = model.id;
-      option.textContent = model.name || "Unnamed model";
-      option.selected = model.id === selectedId;
-      select.append(option);
+  function modelSearch(placeholder, model, choose, previousSize) {
+    const heading = placeholder.closest(".model-card-heading");
+    const picker = document.createElement("input");
+    picker.type = "text";
+    picker.className = "model-picker";
+    picker.autocomplete = "off";
+    picker.enterKeyHint = "next";
+    picker.setAttribute("role", "combobox");
+    picker.setAttribute("aria-autocomplete", "list");
+    const list = document.createElement("div");
+    list.className = "model-options";
+    list.id = Core.makeId("model-options");
+    list.setAttribute("role", "listbox");
+    list.setAttribute("aria-label", "Available mattress models");
+    picker.setAttribute("aria-controls", list.id);
+    placeholder.replaceWith(picker);
+    heading.append(list);
+
+    let matches = [];
+    let active = -1;
+    const selectedName = () => model.name || "Custom / unsaved model";
+    function close() {
+      list.hidden = true;
+      picker.value = selectedName();
+      picker.setAttribute("aria-expanded", "false");
+      picker.removeAttribute("aria-activedescendant");
     }
-    const custom = document.createElement("option");
-    custom.value = "";
-    custom.textContent = "Custom / unsaved model";
-    custom.selected = !workspace.catalog.some((model) => model.id === selectedId);
-    select.append(custom);
+    function highlight(index, scroll = false) {
+      active = index;
+      list.querySelectorAll('[role="option"]').forEach((option, i) => {
+        option.setAttribute("aria-selected", String(i === active));
+      });
+      const option = list.children[active];
+      if (option) {
+        picker.setAttribute("aria-activedescendant", option.id);
+        if (scroll) {
+          const bounds = list.getBoundingClientRect();
+          const row = option.getBoundingClientRect();
+          if (row.top < bounds.top) list.scrollTop += row.top - bounds.top;
+          if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom;
+        }
+      } else {
+        picker.removeAttribute("aria-activedescendant");
+      }
+    }
+    function search(preferCurrent = false) {
+      const query = picker.value.trim().toLowerCase();
+      const options = [...workspace.catalog, { id: "", name: "Custom / unsaved model" }];
+      matches = options.filter((option) => (option.name || "Unnamed model").toLowerCase().includes(query));
+      if (!matches.length && query.length >= 3) {
+        matches = options.filter((option) => option.id && option.name?.toLowerCase().split(/\s+/).some((word) =>
+          word.length >= query.length && [...query].filter((letter, i) => word[i] !== letter).length === 1,
+        ));
+      }
+      list.replaceChildren();
+      matches.forEach((option, i) => {
+        const row = document.createElement("div");
+        row.id = `${list.id}-${i}`;
+        row.setAttribute("role", "option");
+        row.textContent = option.name || "Unnamed model";
+        row.addEventListener("mousedown", (event) => event.preventDefault());
+        row.addEventListener("click", () => select(option));
+        list.append(row);
+      });
+      if (!matches.length) {
+        const empty = document.createElement("div");
+        empty.className = "model-options-empty";
+        empty.setAttribute("role", "status");
+        empty.textContent = "No matching models";
+        list.append(empty);
+      }
+      list.hidden = false;
+      picker.setAttribute("aria-expanded", "true");
+      const current = preferCurrent ? matches.findIndex((option) => option.id === model.catalogId) : -1;
+      highlight(matches.length ? Math.max(0, current) : -1, preferCurrent && current > 0);
+    }
+    function open() {
+      picker.placeholder = selectedName();
+      picker.value = "";
+      search(true);
+    }
+    function select(option) {
+      close();
+      choose(option);
+    }
+    close();
+    picker.addEventListener("focus", open);
+    picker.addEventListener("click", () => { if (list.hidden) open(); });
+    picker.addEventListener("blur", close);
+    picker.addEventListener("input", () => search());
+    picker.addEventListener("keydown", (event) => {
+      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      const { key } = event;
+      if (event.shiftKey ? key !== "ArrowUp" : !["ArrowUp", "ArrowDown", "Enter", "Escape", "Backspace"].includes(key)) return;
+      if (key === "Backspace") {
+        event.stopPropagation();
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.shiftKey || key === "Escape") {
+        close();
+        if (event.shiftKey) previousSize();
+      } else if (key === "Enter") {
+        if (list.hidden) open();
+        if (!event.repeat && matches[active]) select(matches[active]);
+      } else if (list.hidden) {
+        open();
+      } else if (matches.length && !(event.repeat && arrowReachedModel)) {
+        if (!event.repeat) arrowReachedModel = false;
+        highlight(Math.max(0, Math.min(matches.length - 1, active + (key === "ArrowDown" ? 1 : -1))), true);
+      }
+    });
+    return picker;
   }
 
   function renderModels() {
@@ -197,7 +297,6 @@
     for (const model of workspace.draft.models) {
       const card = el.modelTemplate.content.firstElementChild.cloneNode(true);
       card.dataset.id = model.id;
-      const picker = card.querySelector(".model-picker");
       const name = card.querySelector(".order-model-name");
       const description = card.querySelector(".order-model-description");
       const price = card.querySelector(".order-model-price");
@@ -224,23 +323,37 @@
         else collapsedSizes.add(model);
         showSizes(sizes.hidden);
       });
-      catalogOptions(picker, model.catalogId);
-      card.querySelector(".order-model-name-field").hidden = Boolean(picker.value);
+      card.querySelector(".order-model-name-field").hidden = workspace.catalog.some((option) => option.id === model.catalogId);
       name.value = model.name;
       description.value = model.description;
       price.value = model.referencePrice;
 
-      picker.addEventListener("change", () => {
-        const selected = workspace.catalog.find((candidate) => candidate.id === picker.value);
-        model.catalogId = selected?.id || "";
-        if (selected) {
+      const picker = modelSearch(card.querySelector(".model-picker"), model, (selected) => {
+        const changed = model.catalogId !== selected.id;
+        model.catalogId = selected.id;
+        if (changed && selected.id) {
           model.name = selected.name;
           model.description = selected.description;
           model.referencePrice = selected.referencePrice;
         }
-        renderModels();
-        scheduleChange();
-        [...el.models.children].find((entry) => entry.dataset.id === model.id)?.querySelector(".model-picker")?.focus();
+        let updated = card;
+        if (changed) {
+          collapsedSizes.delete(model);
+          renderModels();
+          scheduleChange();
+          updated = [...el.models.children].find((entry) => entry.dataset.id === model.id);
+        } else if (sizes.hidden) {
+          sizeToggle.click();
+        }
+        const target = selected.id
+          ? updated?.querySelector(".size-length") || updated?.querySelector(".add-size-button")
+          : updated?.querySelector(".order-model-name");
+        target?.focus();
+      }, () => {
+        const previous = card.previousElementSibling;
+        if (!previous) return;
+        if (previous.querySelector(".size-rows").hidden) previous.querySelector(".size-toggle").click();
+        (previous.querySelector(".size-row:last-child .size-length") || previous.querySelector(".model-picker")).focus();
       });
       [
         [name, "name"],
@@ -250,7 +363,7 @@
         model[key] = input.value;
         if (key === "name") {
           model.catalogId = "";
-          picker.value = "";
+          picker.value = model.name || "Custom / unsaved model";
           card.querySelectorAll(".size-row").forEach((row) => {
             const size = model.sizes.find((candidate) => candidate.id === row.dataset.id);
             const message = Core.thicknessWarning(model.name, size?.thickness);
@@ -663,25 +776,6 @@
         backspaceMoved = true;
       }
       return;
-    }
-    if (field.matches(".model-picker")) {
-      if (isVerticalArrow) {
-        event.preventDefault();
-        const nextIndex = field.selectedIndex + (event.key === "ArrowDown" ? 1 : -1);
-        if (nextIndex >= 0 && nextIndex < field.options.length) {
-          field.selectedIndex = nextIndex;
-          field.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        return;
-      }
-      if (event.key === "Enter") {
-        event.preventDefault();
-        if (event.repeat) return;
-        const sizes = card.querySelector(".size-rows");
-        if (sizes.hidden) card.querySelector(".size-toggle").click();
-        (sizes.querySelector(".size-length") || card.querySelector(".add-size-button")).focus();
-        return;
-      }
     }
     if (event.key !== "Enter") return;
     if (event.repeat && field.matches(".add-size-button, #addOrderModelButton")) {
