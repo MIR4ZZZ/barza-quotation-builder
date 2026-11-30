@@ -566,8 +566,29 @@
   const draftPanel = document.querySelector("#orderDraftFrame");
   const entryFieldSelector = 'input[type="text"]:not([readonly]):not(:disabled), input[type="number"]:not([readonly]):not(:disabled)';
   draftPanel.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const field = event.target;
+    const card = field.closest(".order-model-card");
+    if (field.matches(".model-picker")) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const nextIndex = field.selectedIndex + (event.key === "ArrowDown" ? 1 : -1);
+        if (nextIndex >= 0 && nextIndex < field.options.length) {
+          field.selectedIndex = nextIndex;
+          field.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        return;
+      }
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (event.repeat) return;
+        const sizes = card.querySelector(".size-rows");
+        if (sizes.hidden) card.querySelector(".size-toggle").click();
+        (sizes.querySelector(".size-length") || card.querySelector(".add-size-button")).focus();
+        return;
+      }
+    }
+    if (event.key !== "Enter") return;
     if (event.repeat && field.matches(".add-size-button, #addOrderModelButton")) {
       event.preventDefault();
       return;
@@ -576,11 +597,17 @@
     event.preventDefault();
     if (event.repeat) return;
 
+    if (field.matches(".size-note") && !field.closest(".size-row").nextElementSibling) {
+      const nextModel = card.nextElementSibling?.querySelector(".model-picker");
+      (nextModel || draftPanel.querySelector("#addOrderModelButton")).focus();
+      return;
+    }
+
     const fields = [...draftPanel.querySelectorAll(entryFieldSelector)].filter((input) =>
       !input.closest("[hidden], details:not([open])") && input.getClientRects().length > 0,
     );
     const next = fields[fields.indexOf(field) + 1];
-    const addSize = field.closest(".order-model-card")?.querySelector(".add-size-button");
+    const addSize = card?.querySelector(".add-size-button");
     (next || addSize || draftPanel.querySelector("#addOrderModelButton"))?.focus();
   });
 
