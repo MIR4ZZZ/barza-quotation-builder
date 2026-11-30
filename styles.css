@@ -1689,10 +1689,6 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   margin-top: 8px;
 }
 
-.order-model-specs[open] ~ :is(.size-heading, .size-rows, .size-pager) {
-  display: none;
-}
-
 #orderWorkspace .size-heading {
   margin-top: 4px;
   margin-bottom: 8px;
@@ -1701,11 +1697,29 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   gap: 8px;
 }
 
-#orderWorkspace .size-pager {
-  flex: 1;
-  margin: 0;
-  padding: 0;
+.size-toggle {
+  min-height: 36px;
+  padding: 4px 8px;
   border: 0;
+  background: transparent;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.size-toggle::before {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 10px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  content: "";
+}
+
+.size-toggle[aria-expanded="true"]::before {
+  transform: rotate(45deg);
 }
 
 #orderWorkspace .add-size-button {
@@ -1826,6 +1840,10 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
 
   #orderWorkspace .size-heading .button {
     padding-inline: 6px;
+  }
+
+  .size-toggle {
+    min-height: 44px;
   }
 
   #orderWorkspace .size-row .field {

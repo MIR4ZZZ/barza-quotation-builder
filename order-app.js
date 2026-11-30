@@ -15,6 +15,7 @@
   let conflict = null;
   let editingCatalogId = null;
   const pageIndexes = new WeakMap();
+  const collapsedSizes = new WeakSet();
 
   const el = {
     appTitle: document.querySelector("#appTitle"),
@@ -117,9 +118,9 @@
     window.scrollTo(0, 0);
   }
 
-  function paginate(container, controls, label, key = container) {
+  function paginate(container, controls, label) {
     const pages = [...container.children];
-    let index = Math.min(pageIndexes.get(key) ?? 0, Math.max(0, pages.length - 1));
+    let index = Math.min(pageIndexes.get(container) ?? 0, Math.max(0, pages.length - 1));
     const status = document.createElement("span");
     status.setAttribute("role", "status");
     const previous = document.createElement("button");
@@ -135,7 +136,7 @@
       });
     }
     function update() {
-      pageIndexes.set(key, index);
+      pageIndexes.set(container, index);
       pages.forEach((page, position) => { page.hidden = position !== index; });
       status.textContent = `${label} ${index + 1} of ${pages.length}`;
       previous.disabled = index === 0;
@@ -202,6 +203,7 @@
     });
     updateWarning();
     container.append(row);
+    return row;
   }
 
   function catalogOptions(select, selectedId) {
@@ -231,6 +233,20 @@
       const description = card.querySelector(".order-model-description");
       const price = card.querySelector(".order-model-price");
       const sizes = card.querySelector(".size-rows");
+      const sizeToggle = card.querySelector(".size-toggle");
+      sizes.id = Core.makeId("size-list");
+      sizeToggle.setAttribute("aria-controls", sizes.id);
+      function showSizes(expanded) {
+        sizes.hidden = !expanded;
+        sizeToggle.setAttribute("aria-expanded", String(expanded));
+        sizeToggle.textContent = `Sizes (${model.sizes.length})`;
+      }
+      showSizes(!collapsedSizes.has(model));
+      sizeToggle.addEventListener("click", () => {
+        if (sizes.hidden) collapsedSizes.delete(model);
+        else collapsedSizes.add(model);
+        showSizes(sizes.hidden);
+      });
       catalogOptions(picker, model.catalogId);
       card.querySelector(".order-model-name-field").hidden = Boolean(picker.value);
       name.value = model.name;
@@ -275,15 +291,15 @@
       });
       card.querySelector(".add-size-button").addEventListener("click", () => {
         const expected = Core.expectedThickness(model.name);
-        model.sizes.push(Core.createSize({ thickness: expected || "" }));
-        pageIndexes.set(model, model.sizes.length - 1);
-        renderModels();
+        const size = Core.createSize({ thickness: expected || "" });
+        model.sizes.push(size);
+        collapsedSizes.delete(model);
+        showSizes(true);
+        const row = renderSize(model, size, sizes);
         scheduleChange();
-        const activeCard = [...el.models.children].find((entry) => !entry.hidden);
-        activeCard?.querySelector(".size-row:not([hidden]) .size-length")?.focus();
+        row.querySelector(".size-length").focus();
       });
       model.sizes.forEach((size) => renderSize(model, size, sizes));
-      paginate(sizes, card.querySelector(".size-pager"), "Size", model);
       el.models.append(card);
     }
     paginate(el.models, document.querySelector("#orderModelPager"), "Model");
@@ -519,15 +535,17 @@
     const errors = Core.validateDraft(workspace.draft);
     if (!errors.length) return true;
     const modelIndex = workspace.draft.models.findIndex((model) => Core.validateDraft({ models: [model] }).length);
+    let sizeIndex = -1;
     if (modelIndex >= 0) {
       const model = workspace.draft.models[modelIndex];
-      const sizeIndex = model.sizes.findIndex((size) => Core.validateDraft({ models: [{ ...model, sizes: [size] }] }).length);
+      sizeIndex = model.sizes.findIndex((size) => Core.validateDraft({ models: [{ ...model, sizes: [size] }] }).length);
       pageIndexes.set(el.models, modelIndex);
-      pageIndexes.set(model, Math.max(0, sizeIndex));
+      collapsedSizes.delete(model);
       renderModels();
     }
     setStatus(errors[0], "error");
     setOrderFrame("draft", true);
+    if (sizeIndex >= 0) el.models.children[modelIndex]?.querySelectorAll(".size-length")[sizeIndex]?.focus();
     return false;
   }
 
