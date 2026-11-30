@@ -563,6 +563,27 @@
     scheduleChange();
   }));
 
+  const draftPanel = document.querySelector("#orderDraftFrame");
+  const entryFieldSelector = 'input[type="text"]:not([readonly]):not(:disabled), input[type="number"]:not([readonly]):not(:disabled)';
+  draftPanel.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const field = event.target;
+    if (event.repeat && field.matches(".add-size-button, #addOrderModelButton")) {
+      event.preventDefault();
+      return;
+    }
+    if (!field.matches(entryFieldSelector)) return;
+    event.preventDefault();
+    if (event.repeat) return;
+
+    const fields = [...draftPanel.querySelectorAll(entryFieldSelector)].filter((input) =>
+      !input.closest("[hidden], details:not([open])") && input.getClientRects().length > 0,
+    );
+    const next = fields[fields.indexOf(field) + 1];
+    const addSize = field.closest(".order-model-card")?.querySelector(".add-size-button");
+    (next || addSize || draftPanel.querySelector("#addOrderModelButton"))?.focus();
+  });
+
   document.querySelector("#addOrderModelButton").addEventListener("click", () => {
     const model = Core.modelFromCatalog(workspace.catalog[0]);
     model.sizes.push(Core.createSize({ thickness: Core.expectedThickness(model.name) || "" }));
