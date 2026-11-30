@@ -1536,9 +1536,8 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   flex: 1;
   flex-direction: column;
   gap: 8px;
-  width: min(100%, 1056px);
+  width: 100%;
   min-height: 0;
-  margin-inline: auto;
   padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   font-family: system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
@@ -1783,6 +1782,12 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
 #orderWorkspace :is(button, summary, input, textarea, select):focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
+}
+
+@media (min-width: 901px) {
+  #orderWorkspace {
+    padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+  }
 }
 
 @media (min-width: 901px) and (min-height: 560px) {
