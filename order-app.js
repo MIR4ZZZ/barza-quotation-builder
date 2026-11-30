@@ -611,10 +611,34 @@
   const draftPanel = document.querySelector("#orderDraftFrame");
   const entryFieldSelector = 'input[type="text"]:not([readonly]):not(:disabled), input[type="number"]:not([readonly]):not(:disabled)';
   let backspaceMoved = false;
+  let arrowReachedModel = false;
   draftPanel.addEventListener("keydown", (event) => {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const field = event.target;
     const card = field.closest(".order-model-card");
+    const isVerticalArrow = event.key === "ArrowUp" || event.key === "ArrowDown";
+    if (isVerticalArrow) {
+      if (!event.repeat) arrowReachedModel = false;
+      if (arrowReachedModel) {
+        event.preventDefault();
+        return;
+      }
+      const row = field.closest(".size-row");
+      if (row && field.matches(entryFieldSelector)) {
+        event.preventDefault();
+        const up = event.key === "ArrowUp";
+        const adjacent = up ? row.previousElementSibling : row.nextElementSibling;
+        if (adjacent?.matches(".size-row")) {
+          const column = [...row.querySelectorAll("input")].indexOf(field);
+          adjacent.querySelectorAll("input")[column]?.focus();
+        } else {
+          arrowReachedModel = true;
+          const model = up ? card : card.nextElementSibling;
+          (model?.querySelector(".model-picker") || draftPanel.querySelector("#addOrderModelButton")).focus();
+        }
+        return;
+      }
+    }
     if (event.key === "Backspace" && field.matches(entryFieldSelector)) {
       if (!event.repeat) backspaceMoved = false;
       if (backspaceMoved) {
@@ -641,7 +665,7 @@
       return;
     }
     if (field.matches(".model-picker")) {
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (isVerticalArrow) {
         event.preventDefault();
         const nextIndex = field.selectedIndex + (event.key === "ArrowDown" ? 1 : -1);
         if (nextIndex >= 0 && nextIndex < field.options.length) {
