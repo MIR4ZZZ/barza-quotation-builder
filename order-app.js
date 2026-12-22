@@ -157,22 +157,27 @@
 
   function bindBasePriceFields(container, model, onChange) {
     const price = container.querySelector(".base-price");
-    const thickness = container.querySelector(".base-thickness");
-    function showThickness() {
-      thickness.value = model.baseThickness ?? Core.expectedThickness(model.name) ?? "";
+    const hint = container.querySelector(".base-price-hint");
+    function updateHint() {
+      const namedThickness = Core.expectedThickness(model.name);
+      if (namedThickness === null) {
+        hint.textContent = "Include the thickness in the model name, e.g. 5 in.";
+      } else if (model.basePrice && Core.basePriceThickness(model) === null) {
+        hint.textContent = `Re-enter the base price for the ${namedThickness} in model.`;
+      } else {
+        hint.textContent = "";
+      }
+      hint.hidden = !hint.textContent;
     }
     price.value = model.basePrice ?? "";
-    showThickness();
+    updateHint();
     price.addEventListener("input", () => {
       model.basePrice = price.value;
-      model.baseThickness = thickness.value;
+      model.baseThickness = Core.expectedThickness(model.name);
+      updateHint();
       onChange();
     });
-    thickness.addEventListener("input", () => {
-      model.baseThickness = thickness.value;
-      onChange();
-    });
-    return showThickness;
+    return updateHint;
   }
 
   function updateSizeSummary(row, model, size) {
@@ -375,7 +380,6 @@
       card.dataset.id = model.id;
       const name = card.querySelector(".order-model-name");
       const description = card.querySelector(".order-model-description");
-      const price = card.querySelector(".order-model-price");
       const sizes = card.querySelector(".size-rows");
       let sizeToggle = card.querySelector(".size-toggle");
       // Older cached pages have a size pager in this position.
@@ -402,11 +406,10 @@
       card.querySelector(".order-model-name-field").hidden = workspace.catalog.some((option) => option.id === model.catalogId);
       name.value = model.name;
       description.value = model.description;
-      price.value = model.referencePrice;
       function updateSizeSummaries() {
         [...sizes.children].forEach((row, index) => updateSizeSummary(row, model, model.sizes[index]));
       }
-      const showBaseThickness = bindBasePriceFields(card, model, () => {
+      const updatePriceHint = bindBasePriceFields(card, model, () => {
         updateSizeSummaries();
         scheduleChange();
       });
@@ -452,13 +455,12 @@
       [
         [name, "name"],
         [description, "description"],
-        [price, "referencePrice"],
       ].forEach(([input, key]) => input.addEventListener("input", () => {
         model[key] = input.value;
         if (key === "name") {
           model.catalogId = "";
           picker.value = model.name || "Custom / unsaved model";
-          showBaseThickness();
+          updatePriceHint();
           updateSizeSummaries();
         }
         scheduleChange();
@@ -550,7 +552,7 @@
         el.catalogEditor.querySelector(".catalog-name").focus();
       });
       row.insertCell().append(edit);
-      row.insertCell().textContent = model.referencePrice || "—";
+      row.insertCell().textContent = model.basePrice ? `₹${model.basePrice}` : "—";
     }
 
     const model = workspace.catalog.find((entry) => entry.id === editingCatalogId);
@@ -561,11 +563,10 @@
     const editor = el.catalogTemplate.content.firstElementChild.cloneNode(true);
     const title = editor.querySelector(".catalog-row-title");
     title.textContent = model.name || "Unnamed model";
-    const showBaseThickness = bindBasePriceFields(editor, model, scheduleChange);
+    const updatePriceHint = bindBasePriceFields(editor, model, scheduleChange);
     for (const [selector, key] of [
       [".catalog-name", "name"],
       [".catalog-description", "description"],
-      [".catalog-price", "referencePrice"],
     ]) {
       const input = editor.querySelector(selector);
       input.value = model[key] || "";
@@ -573,7 +574,7 @@
         model[key] = input.value;
         if (key === "name") {
           title.textContent = input.value || "Unnamed model";
-          showBaseThickness();
+          updatePriceHint();
           renderModels();
         }
         scheduleChange();

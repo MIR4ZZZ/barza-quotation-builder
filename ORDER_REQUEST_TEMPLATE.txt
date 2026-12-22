@@ -5,7 +5,6 @@ Please provide for me below mattresses urgently
 
 [MODEL NAME]
 [CONSTRUCTION / DESCRIPTION]
-[Reference price: OPTIONAL]
 
 [LENGTH]/[WIDTH]/[THICKNESS]" - [QUANTITY] · [UNIT PRICE] each ([COLOUR OR NOTE, OPTIONAL])
 

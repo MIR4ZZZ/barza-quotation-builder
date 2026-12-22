@@ -66,8 +66,8 @@ test("shows only an explicitly supplied model reference price", () => {
 test("prices sizes by area using the base price for their model and thickness", () => {
   const draft = draftFromQuantities([[2, 1, 3, 1], [1]]);
   const [firstModel, secondModel] = draft.models;
-  Object.assign(firstModel, { basePrice: "4321", baseThickness: "4" });
-  Object.assign(secondModel, { basePrice: "8642", baseThickness: "5" });
+  Object.assign(firstModel, { basePrice: "4321", referencePrice: "Legacy reference" });
+  Object.assign(secondModel, { basePrice: "8642" });
   Object.assign(firstModel.sizes[0], { length: 72, width: 36 });
   Object.assign(firstModel.sizes[1], { length: 75, width: 60, colour: "Blue" });
   Object.assign(firstModel.sizes[2], { length: 75, width: 60, thickness: 5 });
@@ -80,9 +80,12 @@ test("prices sizes by area using the base price for their model and thickness", 
   assert.ok(message.includes("75/60/5” - 3\n"));
   assert.ok(message.includes("75/?/4” - 1\n"));
   assert.ok(message.includes("75/60/5” - 1 · ₹15,003 each"));
+  assert.doesNotMatch(message, /Legacy reference/);
   assert.equal(Core.sizePriceLabel({ referencePrice: "4321" }, firstModel.sizes[0]), "");
   assert.equal(Core.sizePriceLabel({ ...firstModel, basePrice: "-4321" }, firstModel.sizes[0]), "");
-  assert.equal(Core.sizePriceLabel({ ...firstModel, baseThickness: "" }, firstModel.sizes[0]), "");
+  assert.equal(Core.sizePriceLabel({ ...firstModel, baseThickness: "5" }, firstModel.sizes[0]), "");
+  assert.equal(Core.sizePriceLabel({ ...firstModel, name: "Custom foam" }, firstModel.sizes[0]), "");
+  assert.equal(Core.sizePriceLabel({ ...firstModel, name: "Custom foam", baseThickness: "4" }, firstModel.sizes[0]), "₹4,321 each");
 });
 
 test("saved order snapshots remain independent of later catalog edits", () => {

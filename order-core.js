@@ -171,15 +171,21 @@
 
   const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
+  function basePriceThickness(model) {
+    const namedThickness = expectedThickness(model.name);
+    const savedThickness = ["string", "number"].includes(typeof model.baseThickness) ? Number(model.baseThickness) : 0;
+    if (!Number.isFinite(savedThickness) || savedThickness <= 0) return namedThickness;
+    return namedThickness === null || namedThickness === savedThickness ? savedThickness : null;
+  }
+
   function sizePriceLabel(model, size) {
-    if (![model?.basePrice, model?.baseThickness].every((value) => ["string", "number"].includes(typeof value))) return "";
+    if (!["string", "number"].includes(typeof model?.basePrice)) return "";
     const price = Number(model.basePrice);
     const length = Number(size.length);
     const width = Number(size.width);
     const thickness = Number(size.thickness);
-    const baseThickness = Number(model.baseThickness);
     if (![price, length, width, thickness].every((value) => Number.isFinite(value) && value > 0)
-      || thickness !== baseThickness) return "";
+      || thickness !== basePriceThickness(model)) return "";
     const unitPrice = Math.round(price * (length * width / (72 * 36)));
     return Number.isSafeInteger(unitPrice) ? `${rupees.format(unitPrice)} each` : "";
   }
@@ -203,7 +209,7 @@
       const description = String(model.description || "").trim();
       const referencePrice = String(model.referencePrice || "").trim();
       if (description) lines.push(description);
-      if (referencePrice) lines.push(`Reference price: ${referencePrice}`);
+      if (referencePrice && !model.basePrice) lines.push(`Reference price: ${referencePrice}`);
       const sizes = (model.sizes || []).filter((size) => quantity(size.qty) > 0);
       if (sizes.length) lines.push("", ...sizes.map((size) => formatSize(size, model)));
       blocks.push(lines.join("\n"));
@@ -241,6 +247,7 @@
     totalPieces,
     expectedThickness,
     thicknessWarning,
+    basePriceThickness,
     sizePriceLabel,
     formatSize,
     formatMessage,

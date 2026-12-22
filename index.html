@@ -7,7 +7,7 @@
     <meta name="description" content="BARZA TRADING CO. quotation and mattress order request tools." />
     <link rel="icon" href="data:," />
     <title>Barza Business Tools</title>
-    <link rel="stylesheet" href="styles.css?v=20261222-2" />
+    <link rel="stylesheet" href="styles.css?v=20261222-3" />
   </head>
   <body class="is-locked" data-mobile-view="edit">
     <section class="pin-gate" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
@@ -288,7 +288,7 @@
               <button class="button button-add" id="addCatalogModelButton" type="button">+ New model</button>
             </div>
             <table class="order-catalog-table" id="orderCatalogTable" aria-labelledby="orderCatalogTitle">
-              <thead><tr><th scope="col">Model · select to edit</th><th scope="col">Reference price</th></tr></thead>
+              <thead><tr><th scope="col">Model · select to edit</th><th scope="col">72 × 36 base price</th></tr></thead>
               <tbody id="orderCatalogRows"></tbody>
             </table>
             <p class="empty-state" id="orderCatalogEmpty" hidden>Add a model to start your catalogue.</p>
@@ -360,14 +360,10 @@
         <details class="order-model-specs">
           <summary>72 × 36 base price and construction</summary>
           <label class="field"><span>72 × 36 in base price (₹)</span><input class="base-price" type="number" min="0.01" step="0.01" inputmode="decimal" /></label>
-          <label class="field"><span>Base price thickness (in)</span><input class="base-thickness" type="number" min="1" step="0.5" inputmode="decimal" /></label>
+          <p class="base-price-hint size-warning" hidden></p>
           <label class="field">
             <span>Construction / description</span>
             <textarea class="order-model-description" rows="3"></textarea>
-          </label>
-          <label class="field reference-price-field">
-            <span>Optional reference price</span>
-            <input class="order-model-price" type="text" inputmode="decimal" autocomplete="off" placeholder="Optional past reference" />
           </label>
         </details>
         <div class="size-heading">
@@ -400,17 +396,16 @@
         </div>
         <label class="field"><span>Model name</span><input class="catalog-name" type="text" autocomplete="off" /></label>
         <label class="field"><span>72 × 36 in base price (₹)</span><input class="base-price" type="number" min="0.01" step="0.01" inputmode="decimal" /></label>
-        <label class="field"><span>Base price thickness (in)</span><input class="base-thickness" type="number" min="1" step="0.5" inputmode="decimal" /></label>
+        <p class="base-price-hint size-warning" hidden></p>
         <label class="field"><span>Construction / description</span><textarea class="catalog-description" rows="3"></textarea></label>
-        <label class="field"><span>Optional reference price</span><input class="catalog-price" type="text" autocomplete="off" /></label>
       </article>
     </template>
 
     <script src="config.js"></script>
-    <script src="order-core.js?v=20261222-2"></script>
+    <script src="order-core.js?v=20261222-3"></script>
     <script src="catalog.js?v=20261222-1"></script>
     <script src="quotation-core.js"></script>
     <script src="app.js"></script>
-    <script src="order-app.js?v=20261222-2"></script>
+    <script src="order-app.js?v=20261222-3"></script>
   </body>
 </html>
