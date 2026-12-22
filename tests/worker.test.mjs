@@ -117,7 +117,14 @@ test("updates only when the expected revision matches", async () => {
   const current = await worker.fetch(request("/api/workspace", "GET", null, token), env);
   const body = await current.json();
   body.workspace.draft.greeting = "Good afternoon";
+  const pricing = { basePrice: "4321", baseThickness: "6" };
+  Object.assign(body.workspace.catalog[0], pricing);
+  const model = core.modelFromCatalog(body.workspace.catalog[0]);
+  model.sizes.push(core.createSize({ length: 72, width: 36, thickness: 6 }));
+  body.workspace.draft.models.push(model);
   const updated = await worker.fetch(request("/api/workspace", "PUT", body, token), env);
   assert.equal(updated.status, 200);
   assert.equal((await updated.json()).revision, 2);
+  const reloaded = await worker.fetch(request("/api/workspace", "GET", null, token), env);
+  assert.deepEqual((await reloaded.json()).workspace, body.workspace);
 });

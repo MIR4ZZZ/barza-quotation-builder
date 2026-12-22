@@ -63,10 +63,36 @@ test("shows only an explicitly supplied model reference price", () => {
   assert.match(message, /Thanks & regards\nBarza Trading$/);
 });
 
+test("prices sizes by area using the base price for their model and thickness", () => {
+  const draft = draftFromQuantities([[2, 1, 3, 1], [1]]);
+  const [firstModel, secondModel] = draft.models;
+  Object.assign(firstModel, { basePrice: "4321", baseThickness: "4" });
+  Object.assign(secondModel, { basePrice: "8642", baseThickness: "5" });
+  Object.assign(firstModel.sizes[0], { length: 72, width: 36 });
+  Object.assign(firstModel.sizes[1], { length: 75, width: 60, colour: "Blue" });
+  Object.assign(firstModel.sizes[2], { length: 75, width: 60, thickness: 5 });
+  Object.assign(firstModel.sizes[3], { width: "" });
+  Object.assign(secondModel.sizes[0], { length: 75, width: 60 });
+
+  const message = Core.formatMessage(draft);
+  assert.ok(message.includes("72/36/4” - 2 · ₹4,321 each"));
+  assert.ok(message.includes("75/60/4” - 1 · ₹7,502 each (Blue)"));
+  assert.ok(message.includes("75/60/5” - 3\n"));
+  assert.ok(message.includes("75/?/4” - 1\n"));
+  assert.ok(message.includes("75/60/5” - 1 · ₹15,003 each"));
+  assert.equal(Core.sizePriceLabel({ referencePrice: "4321" }, firstModel.sizes[0]), "");
+  assert.equal(Core.sizePriceLabel({ ...firstModel, basePrice: "-4321" }, firstModel.sizes[0]), "");
+  assert.equal(Core.sizePriceLabel({ ...firstModel, baseThickness: "" }, firstModel.sizes[0]), "");
+});
+
 test("saved order snapshots remain independent of later catalog edits", () => {
   const workspace = Core.createWorkspace();
+  Object.assign(workspace.catalog[0], { basePrice: "8000", baseThickness: "6" });
   const draftModel = Core.modelFromCatalog(workspace.catalog[0]);
   const saved = Core.clone({ draft: { ...Core.createDraft(), models: [draftModel] } });
   workspace.catalog[0].description = "Changed catalog description";
+  workspace.catalog[0].basePrice = "9000";
   assert.notEqual(saved.draft.models[0].description, workspace.catalog[0].description);
+  assert.equal(saved.draft.models[0].basePrice, "8000");
+  assert.equal(saved.draft.models[0].baseThickness, "6");
 });

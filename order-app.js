@@ -155,6 +155,33 @@
     syncTimer = setTimeout(pushRemote, 700);
   }
 
+  function bindBasePriceFields(container, model, onChange) {
+    const price = container.querySelector(".base-price");
+    const thickness = container.querySelector(".base-thickness");
+    function showThickness() {
+      thickness.value = model.baseThickness ?? Core.expectedThickness(model.name) ?? "";
+    }
+    price.value = model.basePrice ?? "";
+    showThickness();
+    price.addEventListener("input", () => {
+      model.basePrice = price.value;
+      model.baseThickness = thickness.value;
+      onChange();
+    });
+    thickness.addEventListener("input", () => {
+      model.baseThickness = thickness.value;
+      onChange();
+    });
+    return showThickness;
+  }
+
+  function updateSizeSummary(row, model, size) {
+    const warning = row.querySelector(".size-warning");
+    warning.textContent = Core.thicknessWarning(model.name, size.thickness);
+    warning.hidden = !warning.textContent;
+    row.querySelector(".size-price").textContent = Core.sizePriceLabel(model, size) || "Unit price —";
+  }
+
   function renderSize(model, size, container) {
     const row = el.sizeTemplate.content.firstElementChild.cloneNode(true);
     row.dataset.id = size.id;
@@ -175,22 +202,16 @@
       input.value = size[key];
       input.addEventListener("input", () => {
         size[key] = input.value;
-        updateWarning();
+        updateSizeSummary(row, model, size);
         scheduleChange();
       });
     });
-    const warning = row.querySelector(".size-warning");
-    function updateWarning() {
-      const message = Core.thicknessWarning(model.name, size.thickness);
-      warning.textContent = message;
-      warning.hidden = !message;
-    }
     row.querySelector(".remove-size").addEventListener("click", () => {
       model.sizes = model.sizes.filter((candidate) => candidate.id !== size.id);
       renderModels();
       scheduleChange();
     });
-    updateWarning();
+    updateSizeSummary(row, model, size);
     container.append(row);
     return row;
   }
@@ -382,11 +403,22 @@
       name.value = model.name;
       description.value = model.description;
       price.value = model.referencePrice;
+      function updateSizeSummaries() {
+        [...sizes.children].forEach((row, index) => updateSizeSummary(row, model, model.sizes[index]));
+      }
+      const showBaseThickness = bindBasePriceFields(card, model, () => {
+        updateSizeSummaries();
+        scheduleChange();
+      });
 
       const picker = modelSearch(card.querySelector(".model-picker"), model, (selected) => {
         const changed = model.catalogId !== selected.id;
         const previousDepth = model.catalogId ? Core.expectedThickness(model.name) : null;
         model.catalogId = selected.id;
+        if (changed) {
+          model.basePrice = selected.basePrice ?? "";
+          model.baseThickness = selected.baseThickness;
+        }
         if (changed && selected.id) {
           model.name = selected.name;
           model.description = selected.description;
@@ -426,13 +458,8 @@
         if (key === "name") {
           model.catalogId = "";
           picker.value = model.name || "Custom / unsaved model";
-          card.querySelectorAll(".size-row").forEach((row) => {
-            const size = model.sizes.find((candidate) => candidate.id === row.dataset.id);
-            const message = Core.thicknessWarning(model.name, size?.thickness);
-            const warning = row.querySelector(".size-warning");
-            warning.textContent = message;
-            warning.hidden = !message;
-          });
+          showBaseThickness();
+          updateSizeSummaries();
         }
         scheduleChange();
       }));
@@ -534,6 +561,7 @@
     const editor = el.catalogTemplate.content.firstElementChild.cloneNode(true);
     const title = editor.querySelector(".catalog-row-title");
     title.textContent = model.name || "Unnamed model";
+    const showBaseThickness = bindBasePriceFields(editor, model, scheduleChange);
     for (const [selector, key] of [
       [".catalog-name", "name"],
       [".catalog-description", "description"],
@@ -545,6 +573,7 @@
         model[key] = input.value;
         if (key === "name") {
           title.textContent = input.value || "Unnamed model";
+          showBaseThickness();
           renderModels();
         }
         scheduleChange();

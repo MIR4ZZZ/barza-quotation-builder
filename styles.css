@@ -546,6 +546,14 @@ button {
   font-weight: 700;
 }
 
+.size-price {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #183853;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .empty-state {
   margin: 8px 0 0;
   padding: 15px;

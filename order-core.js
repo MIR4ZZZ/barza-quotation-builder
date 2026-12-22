@@ -121,6 +121,8 @@
       name: model?.name || "New mattress model",
       description: model?.description || "",
       referencePrice: model?.referencePrice || "",
+      basePrice: model?.basePrice ?? "",
+      baseThickness: model?.baseThickness,
       sizes: [],
     };
   }
@@ -167,10 +169,26 @@
     return `Model name says ${formatDimension(expected)}\u201d, but this size uses ${formatDimension(actual)}\u201d.`;
   }
 
-  function formatSize(size) {
+  const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+
+  function sizePriceLabel(model, size) {
+    if (![model?.basePrice, model?.baseThickness].every((value) => ["string", "number"].includes(typeof value))) return "";
+    const price = Number(model.basePrice);
+    const length = Number(size.length);
+    const width = Number(size.width);
+    const thickness = Number(size.thickness);
+    const baseThickness = Number(model.baseThickness);
+    if (![price, length, width, thickness].every((value) => Number.isFinite(value) && value > 0)
+      || thickness !== baseThickness) return "";
+    const unitPrice = Math.round(price * (length * width / (72 * 36)));
+    return Number.isSafeInteger(unitPrice) ? `${rupees.format(unitPrice)} each` : "";
+  }
+
+  function formatSize(size, model) {
     const dimensions = [size.length, size.width, size.thickness].map(formatDimension).join("/");
     const details = [String(size.colour || "").trim(), String(size.note || "").trim()].filter(Boolean);
-    return `${dimensions}\u201d - ${quantity(size.qty)}${details.length ? ` (${details.join("; ")})` : ""}`;
+    const price = sizePriceLabel(model, size);
+    return `${dimensions}\u201d - ${quantity(size.qty)}${price ? ` · ${price}` : ""}${details.length ? ` (${details.join("; ")})` : ""}`;
   }
 
   function formatMessage(draft) {
@@ -187,7 +205,7 @@
       if (description) lines.push(description);
       if (referencePrice) lines.push(`Reference price: ${referencePrice}`);
       const sizes = (model.sizes || []).filter((size) => quantity(size.qty) > 0);
-      if (sizes.length) lines.push("", ...sizes.map(formatSize));
+      if (sizes.length) lines.push("", ...sizes.map((size) => formatSize(size, model)));
       blocks.push(lines.join("\n"));
     }
 
@@ -223,6 +241,7 @@
     totalPieces,
     expectedThickness,
     thicknessWarning,
+    sizePriceLabel,
     formatSize,
     formatMessage,
     validateDraft,
