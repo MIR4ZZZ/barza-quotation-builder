@@ -12,6 +12,8 @@
   let workspace = loadWorkspace();
   let dirty = localStorage.getItem(DIRTY_KEY) === "true";
   let syncTimer;
+  let syncInProgress = false;
+  let localEditVersion = 0;
   let conflict = null;
   let editingCatalogId = null;
   const collapsedSizes = new WeakSet();
@@ -139,6 +141,7 @@
 
   function scheduleChange() {
     workspace.draft.updatedAt = new Date().toISOString();
+    localEditVersion += 1;
     dirty = true;
     saveLocal();
     renderMessage();
@@ -540,6 +543,8 @@
     rows.replaceChildren();
     document.querySelector("#orderCatalogTable").hidden = !workspace.catalog.length;
     document.querySelector("#orderCatalogEmpty").hidden = workspace.catalog.length > 0;
+    const priceTemplate = el.catalogTemplate.content.querySelector(".base-price");
+    const hintTemplate = el.catalogTemplate.content.querySelector(".base-price-hint");
     for (const model of workspace.catalog) {
       const row = rows.insertRow();
       const edit = document.createElement("button");
@@ -552,7 +557,13 @@
         el.catalogEditor.querySelector(".catalog-name").focus();
       });
       row.insertCell().append(edit);
-      row.insertCell().textContent = model.basePrice ? `₹${model.basePrice}` : "—";
+      const price = priceTemplate.cloneNode();
+      price.setAttribute("aria-label", `72 × 36 base price (₹) for ${edit.textContent}`);
+      const priceField = document.createElement("div");
+      priceField.className = "field";
+      priceField.append(price, hintTemplate.cloneNode());
+      row.insertCell().append(priceField);
+      bindBasePriceFields(priceField, model, scheduleChange);
     }
 
     const model = workspace.catalog.find((entry) => entry.id === editingCatalogId);
@@ -733,7 +744,9 @@
   }
 
   async function pushRemote() {
-    if (!sessionToken() || !API_URL || conflict) return;
+    if (!sessionToken() || !API_URL || conflict || syncInProgress) return;
+    syncInProgress = true;
+    const sentVersion = localEditVersion;
     try {
       const payload = {
         revision: Number(workspace.revision) || 0,
@@ -757,11 +770,18 @@
       if (!response.ok) throw new Error("Sync failed");
       const saved = await response.json();
       workspace.revision = saved.revision;
-      dirty = false;
+      dirty = sentVersion !== localEditVersion;
       saveLocal();
-      setStatus("Saved to shared workspace", "success");
+      if (dirty) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(pushRemote, 700);
+      } else {
+        setStatus("Saved to shared workspace", "success");
+      }
     } catch {
       setStatus("Offline · changes remain saved on this device", "warning");
+    } finally {
+      syncInProgress = false;
     }
   }
 

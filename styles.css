@@ -1649,6 +1649,16 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   padding: 0;
 }
 
+.order-catalog-table td:last-child {
+  padding-block: 4px;
+}
+
+.order-catalog-table .base-price {
+  width: min(100%, 10rem);
+  justify-self: end;
+  text-align: right;
+}
+
 .order-catalog-table button {
   width: 100%;
   min-height: 32px;
