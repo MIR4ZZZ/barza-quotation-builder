@@ -1028,7 +1028,7 @@ button {
   font-weight: 700;
 }
 
-.quotation-table tfoot td {
+.quotation-table .quotation-total-row td {
   height: 30px;
   color: var(--navy);
   background: var(--blue-soft);
@@ -1036,7 +1036,7 @@ button {
   font-weight: 700;
 }
 
-.quotation-table tfoot td:last-child {
+.quotation-table .quotation-total-row td:last-child {
   color: var(--green);
   background: var(--blue-soft);
 }
@@ -2055,13 +2055,21 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   }
 }
 
+.quotation-print-copy {
+  display: none;
+}
+
 @media print {
   @page {
     size: A4 portrait;
-    margin: 0;
+    margin: 10mm 0;
   }
 
-  html,
+  @page :first {
+    margin-top: 0;
+  }
+
+  :root,
   body {
     width: 210mm;
     min-width: 0;
@@ -2071,6 +2079,10 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
 
   .no-print {
     display: none !important;
+  }
+
+  body:has(> .quotation-print-copy) #quotationWorkspace {
+    display: none;
   }
 
   .workspace,
@@ -2084,19 +2096,57 @@ body[data-app-view="order"] > :is(.app-header, .tool-switch) {
   .preview-stage {
     width: 210mm !important;
     height: auto !important;
-    min-height: 297mm;
+    min-height: 0;
     margin: 0 !important;
   }
 
   .quotation-paper {
     width: 210mm;
-    min-height: 297mm;
+    min-height: 0;
     margin: 0;
+    overflow: visible;
     box-shadow: none;
     transform: none !important;
   }
 
   .quotation-content {
-    min-height: 290mm;
+    display: block;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .quotation-print-copy {
+    display: block;
+    print-color-adjust: exact;
+  }
+
+  .quotation-table {
+    font-size: 12px;
+  }
+
+  .quotation-table thead {
+    display: table-header-group;
+  }
+
+  .quotation-table th {
+    font-size: 11px;
+  }
+
+  .quotation-table thead,
+  .quotation-table tr,
+  .quotation-print-tail {
+    break-inside: avoid;
+  }
+
+  .quotation-table .quotation-print-closing > td {
+    height: auto;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    text-align: left;
+  }
+
+  .signature-block {
+    margin: 6mm 0 0 auto;
   }
 }

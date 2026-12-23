@@ -7,7 +7,7 @@
     <meta name="description" content="BARZA TRADING CO. quotation and mattress order request tools." />
     <link rel="icon" href="data:," />
     <title>Barza Business Tools</title>
-    <link rel="stylesheet" href="styles.css?v=20261222-4" />
+    <link rel="stylesheet" href="styles.css?v=20261223-1" />
   </head>
   <body class="is-locked" data-mobile-view="edit">
     <section class="pin-gate" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
@@ -180,7 +180,7 @@
                 </thead>
                 <tbody id="previewItems"></tbody>
                 <tfoot>
-                  <tr>
+                  <tr class="quotation-total-row">
                     <td></td>
                     <td class="total-label">TOTAL</td>
                     <td id="tableTotalQty">5 Pcs</td>
@@ -338,7 +338,7 @@
         </label>
         <label class="item-field item-field-price">
           <span class="item-mobile-label">Sale price</span>
-          <input class="item-price" type="number" min="0" step="0.01" inputmode="decimal" />
+          <input class="item-price" type="number" min="0" step="1" inputmode="decimal" />
         </label>
         <button class="remove-item" type="button" title="Remove item" aria-label="Remove item">×</button>
       </div>
@@ -405,7 +405,7 @@
     <script src="order-core.js?v=20261222-3"></script>
     <script src="catalog.js?v=20261222-1"></script>
     <script src="quotation-core.js"></script>
-    <script src="app.js"></script>
+    <script src="app.js?v=20261223-2"></script>
     <script src="order-app.js?v=20261222-4"></script>
   </body>
 </html>

@@ -92,7 +92,7 @@ function loadState() {
           customSize: option ? "" : String(item.customSize || ""),
           qty: numberValue(item.qty),
           mrp: option?.mrp ?? numberValue(item.mrp),
-          price: numberValue(item.price),
+          price: Math.round(numberValue(item.price)),
         };
       }),
     };
@@ -164,6 +164,7 @@ function renderEditor() {
     const row = elements.itemTemplate.content.firstElementChild.cloneNode(true);
     const productSelect = row.querySelector(".item-product");
     const optionSelect = row.querySelector(".item-option");
+    const priceInput = row.querySelector(".item-price");
     const customNameInput = row.querySelector(".item-custom-name");
     const customSizeInput = row.querySelector(".item-custom-size");
     const customSizeButton = row.querySelector(".item-custom-size-toggle");
@@ -196,7 +197,7 @@ function renderEditor() {
     row.querySelector(".item-qty").value = item.qty;
     row.querySelector(".item-mrp").value = item.mrp;
     row.querySelector(".item-mrp").readOnly = Boolean(selectedProduct && item.optionId);
-    row.querySelector(".item-price").value = item.price;
+    priceInput.value = item.price;
     row.querySelector(".remove-item").disabled = state.items.length === 1;
 
     productSelect.addEventListener("change", () => {
@@ -244,9 +245,13 @@ function renderEditor() {
       if (target.classList.contains("item-custom-size")) current.customSize = target.value;
       if (target.classList.contains("item-qty")) current.qty = numberValue(target.value);
       if (target.classList.contains("item-mrp") && !current.optionId) current.mrp = numberValue(target.value);
-      if (target.classList.contains("item-price")) current.price = numberValue(target.value);
+      if (target === priceInput) current.price = Math.round(numberValue(target.value));
       renderPreview();
       scheduleSave();
+    });
+
+    priceInput.addEventListener("change", () => {
+      priceInput.value = item.price;
     });
 
     row.querySelector(".remove-item").addEventListener("click", () => {
@@ -392,6 +397,38 @@ document.querySelector("#addItemButton").addEventListener("click", () => {
 });
 
 document.querySelector("#saveButton").addEventListener("click", saveDraft);
+
+function prepareQuotationPrint() {
+  if (document.body.classList.contains("is-locked") || document.body.dataset.appView === "order") return;
+
+  document.querySelector(".quotation-print-copy")?.remove();
+  const paper = elements.quotationPaper.cloneNode(true);
+  paper.classList.add("quotation-print-copy");
+  paper.removeAttribute("id");
+  paper.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
+
+  const table = paper.querySelector(".quotation-table");
+  const itemRows = Array.from(table.tBodies[0].rows);
+
+  // Keep the last few items with the totals and sign-off on the final page.
+  const lastRows = table.createTBody();
+  lastRows.className = "quotation-print-tail";
+  lastRows.append(...itemRows.slice(-5), table.tFoot.rows[0]);
+  table.tFoot.remove();
+
+  const closingRow = lastRows.insertRow();
+  closingRow.className = "quotation-print-closing";
+  const closingCell = closingRow.insertCell();
+  closingCell.colSpan = table.tHead.rows[0].cells.length;
+  for (const selector of [".total-band", ".quotation-notes", ".signature-block", ".quotation-footer"]) {
+    closingCell.append(paper.querySelector(selector));
+  }
+
+  document.body.append(paper);
+}
+
+window.addEventListener("beforeprint", prepareQuotationPrint);
+window.addEventListener("afterprint", () => document.querySelector(".quotation-print-copy")?.remove());
 document.querySelector("#printButton").addEventListener("click", () => window.print());
 document.querySelector("#resetButton").addEventListener("click", () => {
   if (!window.confirm("Reset the quotation to the Sleepcare catalogue template?")) return;
