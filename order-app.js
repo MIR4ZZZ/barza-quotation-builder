@@ -910,6 +910,7 @@
   }));
 
   const draftPanel = document.querySelector("#orderDraftFrame");
+  const newOrderButton = document.querySelector("#newOrderButton");
   const entryFieldSelector = 'input[type="text"]:not([readonly]):not(:disabled), input[type="number"]:not([readonly]):not(:disabled)';
   let backspaceMoved = false;
   let arrowReachedModel = false;
@@ -967,7 +968,7 @@
       return;
     }
     if (event.key !== "Enter") return;
-    if (event.repeat && field.matches(".add-size-button, #addOrderModelButton, #addFirstOrderModelButton")) {
+    if (event.repeat && field.matches(".add-size-button, #addOrderModelButton, #addFirstOrderModelButton, #newOrderButton")) {
       event.preventDefault();
       return;
     }
@@ -1000,12 +1001,16 @@
   document.querySelector("#addOrderModelButton").addEventListener("click", addOrderModel);
   document.querySelector("#addFirstOrderModelButton")?.addEventListener("click", addOrderModel);
   document.addEventListener("keydown", (event) => {
-    if (!["F2", "F8"].includes(event.key) || event.defaultPrevented || event.isComposing) return;
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.shiftKey ? event.key !== "F2" : !["F2", "F8"].includes(event.key)) return;
     if (el.orderWorkspace.hidden || draftPanel.hidden || el.newOrderDialog.open || document.body.classList.contains("is-locked")) return;
 
     event.preventDefault();
     if (event.repeat) return;
+    if (event.shiftKey) {
+      newOrderButton.click();
+      return;
+    }
     const modelCard = event.target.closest?.(".order-model-card") || el.models.lastElementChild;
     if (event.key === "F8" && modelCard) {
       modelCard.querySelector(".add-size-button").click();
@@ -1036,7 +1041,7 @@
     scheduleChange();
     setStatus("Order saved as a reusable snapshot", "success");
   });
-  document.querySelector("#newOrderButton").addEventListener("click", () => {
+  newOrderButton.addEventListener("click", () => {
     const current = Core.draftContent(workspace.draft);
     if (current === Core.draftContent(Core.createDraft())) {
       focusAddOrderModel();
