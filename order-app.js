@@ -21,6 +21,7 @@
   let localEditVersion = 0;
   let conflict = null;
   let editingCatalogId = null;
+  let draftToReset = null;
   const collapsedSizes = new WeakSet();
   const expandedModelSpecs = new WeakSet();
   let positionOpenModelList;
@@ -54,6 +55,8 @@
     savedOrders: document.querySelector("#savedOrders"),
     savedOrdersEmpty: document.querySelector("#savedOrdersEmpty"),
     savedOrderCount: document.querySelector("#savedOrderCount"),
+    newOrderDialog: document.querySelector("#newOrderDialog"),
+    newOrderError: document.querySelector("#newOrderError"),
   };
 
   function validWorkspace(value) {
@@ -70,9 +73,9 @@
     return Core.createWorkspace();
   }
 
-  function saveLocal() {
-    localStorage.setItem(WORKSPACE_KEY, JSON.stringify(workspace));
-    localStorage.setItem(DIRTY_KEY, String(dirty));
+  function saveLocal(nextWorkspace = workspace, nextDirty = dirty) {
+    localStorage.setItem(DIRTY_KEY, String(nextDirty));
+    localStorage.setItem(WORKSPACE_KEY, JSON.stringify(nextWorkspace));
   }
 
   function setStatus(message, kind = "") {
@@ -85,6 +88,7 @@
   }
 
   function lockApp(message = "") {
+    if (el.newOrderDialog.open) el.newOrderDialog.close();
     sessionStorage.removeItem(TOKEN_KEY);
     document.body.classList.add("is-locked");
     el.pinGate.hidden = false;
@@ -141,11 +145,12 @@
     el.message.value = Core.formatMessage(workspace.draft);
   }
 
-  function scheduleChange() {
-    workspace.draft.updatedAt = new Date().toISOString();
+  function scheduleChange(nextWorkspace = workspace) {
+    nextWorkspace.draft.updatedAt = new Date().toISOString();
+    saveLocal(nextWorkspace, true);
+    workspace = nextWorkspace;
     localEditVersion += 1;
     dirty = true;
-    saveLocal();
     renderMessage();
     if (!sessionToken()) {
       setStatus("Saved on this device", "local");
@@ -499,10 +504,7 @@
         workspace.draft.models = workspace.draft.models.filter((candidate) => candidate.id !== model.id);
         renderModels();
         scheduleChange();
-        if (!workspace.draft.models.length) {
-          const firstModelButton = document.querySelector("#addFirstOrderModelButton");
-          (firstModelButton?.getClientRects().length ? firstModelButton : document.querySelector("#addOrderModelButton")).focus();
-        }
+        if (!workspace.draft.models.length) focusAddOrderModel();
       });
       function addSize(length = "") {
         card.querySelector(".next-size-prompt")?.remove();
@@ -641,6 +643,44 @@
 
   function orderTitle(order) {
     return order.name || `Order ${new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(order.savedAt))}`;
+  }
+
+  function savedOrderFromDraft() {
+    const now = new Date().toISOString();
+    return {
+      id: Core.makeId("order"),
+      name: (workspace.draft.name || "").trim(),
+      savedAt: now,
+      draft: Core.clone({ ...workspace.draft, updatedAt: now }),
+    };
+  }
+
+  function focusAddOrderModel() {
+    const firstModelButton = document.querySelector("#addFirstOrderModelButton");
+    (firstModelButton?.getClientRects().length ? firstModelButton : document.querySelector("#addOrderModelButton")).focus();
+  }
+
+  function startNewOrder(saveCopy = false) {
+    try {
+      scheduleChange({
+        ...workspace,
+        draft: Core.createDraft(),
+        orders: saveCopy ? [...workspace.orders, savedOrderFromDraft()] : workspace.orders,
+      });
+    } catch {
+      const message = "The new order could not be saved on this device. Your current draft is still open.";
+      if (el.newOrderDialog.open) {
+        el.newOrderError.textContent = message;
+        el.newOrderError.hidden = false;
+      } else {
+        setStatus(message, "error");
+      }
+      return;
+    }
+
+    if (el.newOrderDialog.open) el.newOrderDialog.close();
+    renderAll();
+    focusAddOrderModel();
   }
 
   function renderSavedOrders() {
@@ -962,7 +1002,7 @@
   document.addEventListener("keydown", (event) => {
     if (!["F2", "F8"].includes(event.key) || event.defaultPrevented || event.isComposing) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (el.orderWorkspace.hidden || draftPanel.hidden || document.body.classList.contains("is-locked")) return;
+    if (el.orderWorkspace.hidden || draftPanel.hidden || el.newOrderDialog.open || document.body.classList.contains("is-locked")) return;
 
     event.preventDefault();
     if (event.repeat) return;
@@ -991,16 +1031,36 @@
   });
   document.querySelector("#saveOrderButton").addEventListener("click", () => {
     if (!canUseDraft()) return;
-    const now = new Date().toISOString();
-    workspace.orders.push({
-      id: Core.makeId("order"),
-      name: workspace.draft.name.trim(),
-      savedAt: now,
-      draft: Core.clone({ ...workspace.draft, updatedAt: now }),
-    });
+    workspace.orders.push(savedOrderFromDraft());
     renderSavedOrders();
     scheduleChange();
     setStatus("Order saved as a reusable snapshot", "success");
+  });
+  document.querySelector("#newOrderButton").addEventListener("click", () => {
+    const current = Core.draftContent(workspace.draft);
+    if (current === Core.draftContent(Core.createDraft())) {
+      focusAddOrderModel();
+    } else if (workspace.orders.some((order) => order?.draft && Core.draftContent(order.draft) === current)) {
+      startNewOrder();
+    } else {
+      el.newOrderError.hidden = true;
+      draftToReset = workspace.draft;
+      el.newOrderDialog.showModal();
+    }
+  });
+  el.newOrderDialog.addEventListener("close", () => {
+    if (!el.newOrderDialog.open) draftToReset = null;
+  });
+  el.newOrderDialog.querySelector("form").addEventListener("submit", (event) => {
+    const choice = event.submitter?.value;
+    if (choice !== "save" && choice !== "discard") return;
+    event.preventDefault();
+    if (workspace.draft !== draftToReset) {
+      el.newOrderDialog.close();
+      setStatus("The shared draft changed. Review it before starting a new order.", "warning");
+      return;
+    }
+    startNewOrder(choice === "save");
   });
   document.querySelector("#copyOrderButton").addEventListener("click", (event) => copyMessage(event.currentTarget));
   document.querySelector("#copyPreviewButton").addEventListener("click", (event) => copyMessage(event.currentTarget));

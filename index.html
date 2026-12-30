@@ -7,7 +7,7 @@
     <meta name="description" content="BARZA TRADING CO. quotation and mattress order request tools." />
     <link rel="icon" href="data:," />
     <title>Barza Business Tools</title>
-    <link rel="stylesheet" href="styles.css?v=20261230-6" />
+    <link rel="stylesheet" href="styles.css?v=20261230-7" />
   </head>
   <body class="is-locked" data-mobile-view="edit">
     <section class="pin-gate" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
@@ -261,10 +261,24 @@
             </div>
           </div>
           <div class="order-primary-actions">
+            <button class="button button-outline" id="newOrderButton" type="button" aria-haspopup="dialog">New order</button>
             <button class="button button-outline" id="saveOrderButton" type="button">Save order</button>
             <button class="button button-primary-dark" id="copyOrderButton" type="button">Copy message</button>
           </div>
         </section>
+
+        <dialog class="new-order-dialog" id="newOrderDialog" aria-labelledby="newOrderTitle" aria-describedby="newOrderDescription">
+          <form method="dialog">
+            <h2 id="newOrderTitle">Start a new order?</h2>
+            <p id="newOrderDescription">The current draft has changes that aren’t in Saved. Save a copy or clear the shared draft to start a new order.</p>
+            <p id="newOrderError" role="alert" hidden></p>
+            <div class="new-order-actions">
+              <button class="button button-outline" value="cancel" autofocus>Cancel</button>
+              <button class="button button-danger-quiet" value="discard">Start without saving</button>
+              <button class="button button-primary-dark" value="save">Save &amp; start new</button>
+            </div>
+          </form>
+        </dialog>
 
         <section class="order-panel" id="orderSavedFrame" data-order-panel="saved" aria-labelledby="orderSavedTitle" hidden>
           <div class="section-heading">
@@ -420,10 +434,10 @@
     </template>
 
     <script src="config.js"></script>
-    <script src="order-core.js?v=20261222-3"></script>
+    <script src="order-core.js?v=20261230-1"></script>
     <script src="catalog.js?v=20261222-1"></script>
     <script src="quotation-core.js"></script>
     <script src="app.js?v=20261230-1"></script>
-    <script src="order-app.js?v=20261230-5"></script>
+    <script src="order-app.js?v=20261230-6"></script>
   </body>
 </html>

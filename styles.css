@@ -1104,6 +1104,30 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
   border-top: 1px solid var(--rule);
 }
 
+#newOrderButton { margin-inline-end: auto; }
+
+.new-order-dialog {
+  width: min(440px, calc(100% - 24px));
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-paper);
+}
+
+.new-order-dialog::backdrop { background: rgba(30, 42, 74, .35); }
+.new-order-dialog h2 { margin-bottom: 4px; font-size: 20px; }
+.new-order-dialog p { color: var(--ink-soft); }
+#newOrderError { margin-top: 8px; color: var(--danger); }
+.new-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
 #orderWorkspace .order-preview {
   display: flex;
   flex: 1;

@@ -99,3 +99,20 @@ test("saved order snapshots remain independent of later catalog edits", () => {
   assert.equal(saved.draft.models[0].basePrice, "8000");
   assert.equal(saved.draft.models[0].baseThickness, "6");
 });
+
+test("draft content detects edits since a snapshot while ignoring sync timestamps", () => {
+  const draft = draftFromQuantities([[2]]);
+  const saved = Core.clone(draft);
+  draft.updatedAt = "2026-12-31T12:00:00.000Z";
+  assert.equal(Core.draftContent(draft), Core.draftContent(saved));
+
+  draft.models[0].sizes[0].qty = 3;
+  assert.notEqual(Core.draftContent(draft), Core.draftContent(saved));
+  draft.models[0].sizes[0].qty = 2;
+  draft.models[0].basePrice = "6500.50";
+  assert.notEqual(Core.draftContent(draft), Core.draftContent(saved));
+
+  const blank = Core.createDraft();
+  const named = { ...blank, name: "New showroom order" };
+  assert.notEqual(Core.draftContent(blank), Core.draftContent(named));
+});

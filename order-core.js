@@ -105,6 +105,11 @@
     };
   }
 
+  function draftContent(draft) {
+    const { updatedAt, ...content } = draft;
+    return JSON.stringify(content);
+  }
+
   function createWorkspace() {
     return {
       revision: 0,
@@ -240,6 +245,7 @@
     clone,
     makeId,
     createDraft,
+    draftContent,
     createWorkspace,
     modelFromCatalog,
     createSize,
