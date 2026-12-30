@@ -61,6 +61,7 @@ const elements = {
   saveStatus: document.querySelector("#saveStatus"),
   mobileViewButtons: document.querySelectorAll(".mobile-view-switch [data-mobile-view]"),
   previewShell: document.querySelector("#quotationPreview"),
+  previewScroll: document.querySelector("#previewScroll"),
   previewStage: document.querySelector("#previewStage"),
   quotationPaper: document.querySelector("#quotationPaper"),
   previewZoomButton: document.querySelector("#previewZoomButton"),
@@ -160,7 +161,7 @@ function renderEditor() {
   elements.taxInclusive.checked = state.taxInclusive;
 
   elements.itemEditor.replaceChildren();
-  state.items.forEach((item) => {
+  state.items.forEach((item, index) => {
     const row = elements.itemTemplate.content.firstElementChild.cloneNode(true);
     const productSelect = row.querySelector(".item-product");
     const optionSelect = row.querySelector(".item-option");
@@ -210,6 +211,8 @@ function renderEditor() {
         Object.assign(current, { catalogId: "", optionId: "", name: "", customName: "", customSize: "", mrp: 0 });
       }
       renderAll();
+      elements.itemEditor.children[index]
+        .querySelector(product ? ".item-product" : ".item-custom-name").focus();
       scheduleSave();
     });
 
@@ -224,6 +227,8 @@ function renderEditor() {
         applyCustomCatalogSize(current, product);
       }
       renderAll();
+      elements.itemEditor.children[index]
+        .querySelector(option ? ".item-option" : ".item-custom-size").focus();
       scheduleSave();
     });
 
@@ -234,6 +239,8 @@ function renderEditor() {
       if (current.optionId) applyCustomCatalogSize(current, product);
       else applyCatalogOption(current, product, product.options[0]);
       renderAll();
+      elements.itemEditor.children[index]
+        .querySelector(current.optionId ? ".item-option" : ".item-custom-size").focus();
       scheduleSave();
     });
 
@@ -258,6 +265,8 @@ function renderEditor() {
       if (state.items.length === 1) return;
       state.items = state.items.filter((candidate) => candidate.id !== item.id);
       renderAll();
+      elements.itemEditor.children[Math.min(index, state.items.length - 1)]
+        .querySelector(".item-product").focus();
       scheduleSave();
     });
 
@@ -355,27 +364,20 @@ function setMobileView(view) {
 }
 
 function fitPreview() {
-  const isMobile = window.matchMedia("(max-width: 720px)").matches;
-  if (!isMobile) {
-    elements.previewStage.style.removeProperty("width");
-    elements.previewStage.style.removeProperty("height");
-    elements.quotationPaper.style.removeProperty("transform");
-    elements.previewShell.classList.remove("is-full-size");
-    return;
-  }
-
-  if (getComputedStyle(elements.previewShell).display === "none") return;
-  const shellStyle = getComputedStyle(elements.previewShell);
-  const availableWidth = elements.previewShell.clientWidth - parseFloat(shellStyle.paddingLeft) - parseFloat(shellStyle.paddingRight);
+  const availableWidth = elements.previewScroll.clientWidth;
+  if (!availableWidth) return;
   const paperWidth = elements.quotationPaper.offsetWidth;
-  const scale = previewFullSize ? 1 : Math.min(1, availableWidth / paperWidth);
+  const needsScaling = availableWidth < paperWidth;
+  const fullSize = needsScaling && previewFullSize;
+  const scale = fullSize ? 1 : Math.min(1, availableWidth / paperWidth);
 
   elements.quotationPaper.style.transform = `scale(${scale})`;
   elements.previewStage.style.width = `${paperWidth * scale}px`;
   elements.previewStage.style.height = `${elements.quotationPaper.offsetHeight * scale}px`;
-  elements.previewShell.classList.toggle("is-full-size", previewFullSize);
-  elements.previewZoomButton.textContent = previewFullSize ? "Fit screen" : "Full size";
-  elements.previewZoomButton.setAttribute("aria-pressed", String(previewFullSize));
+  elements.previewScroll.tabIndex = fullSize ? 0 : -1;
+  if (!fullSize) elements.previewScroll.scrollLeft = 0;
+  elements.previewZoomButton.hidden = !needsScaling;
+  elements.previewZoomButton.textContent = fullSize ? "Fit screen" : "Full size";
 }
 
 elements.mobileViewButtons.forEach((button) => {
@@ -387,7 +389,13 @@ elements.previewZoomButton.addEventListener("click", () => {
   fitPreview();
 });
 
-window.addEventListener("resize", fitPreview);
+new ResizeObserver(fitPreview).observe(elements.previewShell);
+
+document.addEventListener("wheel", (event) => {
+  if (event.target === document.activeElement && event.target.matches('input[type="number"]')) {
+    event.preventDefault();
+  }
+}, { passive: false });
 
 document.querySelector("#addItemButton").addEventListener("click", () => {
   state.items.push(makeCatalogItem());

@@ -3,23 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#142a43" />
+    <meta name="theme-color" content="#1e2a4a" />
     <meta name="description" content="BARZA TRADING CO. quotation and mattress order request tools." />
     <link rel="icon" href="data:," />
     <title>Barza Business Tools</title>
-    <link rel="stylesheet" href="styles.css?v=20261223-1" />
+    <link rel="stylesheet" href="styles.css?v=20261230-1" />
   </head>
   <body class="is-locked" data-mobile-view="edit">
     <section class="pin-gate" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
       <div class="pin-card">
         <div class="app-mark" aria-hidden="true">B</div>
-        <span class="eyebrow">BARZA TRADING CO.</span>
-        <h1 id="pinTitle">Enter team PIN</h1>
+        <h1 id="pinTitle">Barza Business Tools</h1>
+        <p class="pin-identity">BARZA TRADING CO.</p>
         <p>Use the four-digit PIN to open quotations and shared mattress orders.</p>
         <form id="pinForm">
           <label class="field">
             <span>4-digit PIN</span>
-            <input id="pinInput" type="password" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{4}" minlength="4" maxlength="4" required autofocus />
+            <input id="pinInput" type="password" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{4}" minlength="4" maxlength="4" aria-describedby="pinError" required autofocus />
           </label>
           <button class="button button-primary-dark" id="pinSubmit" type="submit">Open workspace</button>
           <p class="pin-error" id="pinError" role="status" aria-live="polite"></p>
@@ -28,13 +28,20 @@
       </div>
     </section>
     <header class="app-header no-print">
-      <div class="app-title">
-        <div class="app-mark" aria-hidden="true">B</div>
-        <div>
-          <h1 id="appTitle">Quotation Builder</h1>
-          <p>BARZA TRADING CO.</p>
+      <div class="app-header-inner">
+        <div class="app-brand">
+          <div class="app-mark" aria-hidden="true">B</div>
+          <span>Barza Trading Co.</span>
         </div>
+        <nav class="tool-switch" aria-label="Barza tools">
+          <button type="button" data-app-view="quotation" aria-pressed="true">Quotation</button>
+          <button type="button" data-app-view="order" aria-pressed="false">Order request</button>
+        </nav>
       </div>
+    </header>
+
+    <div class="page-heading no-print">
+      <h1 id="appTitle">Quotation Builder</h1>
       <div class="header-actions" id="quotationHeaderActions">
         <span class="save-status" id="saveStatus" aria-live="polite">Draft ready</span>
         <button class="button button-quiet" id="resetButton" type="button">Reset</button>
@@ -44,12 +51,7 @@
           <span class="button-label-mobile">Print / PDF</span>
         </button>
       </div>
-    </header>
-
-    <nav class="tool-switch no-print" aria-label="Barza tools">
-      <button type="button" data-app-view="quotation" aria-pressed="true">Quotation</button>
-      <button type="button" data-app-view="order" aria-pressed="false">Order request</button>
-    </nav>
+    </div>
 
     <nav class="mobile-view-switch no-print" id="quotationMobileSwitch" aria-label="Quotation workspace">
       <button type="button" data-mobile-view="edit" aria-controls="quotationEditor" aria-pressed="true">Edit quotation</button>
@@ -57,13 +59,10 @@
     </nav>
 
     <main class="workspace" id="quotationWorkspace">
-      <aside class="editor no-print" id="quotationEditor" aria-label="Quotation editor">
+      <section class="editor no-print" id="quotationEditor" aria-label="Quotation editor">
         <section class="editor-section">
           <div class="section-heading">
-            <div>
-              <span class="eyebrow">Details</span>
-              <h2>Quotation information</h2>
-            </div>
+            <h2>Quotation details</h2>
           </div>
 
           <div class="field-grid">
@@ -94,44 +93,31 @@
           </label>
         </section>
 
-        <section class="editor-section item-section">
-          <div class="section-heading">
-            <div>
-              <span class="eyebrow">Pricing</span>
-              <h2>Items</h2>
-            </div>
-            <button class="button button-add" id="addItemButton" type="button">+ Add item</button>
-          </div>
-
-          <div class="item-labels" aria-hidden="true">
-            <span>Product</span>
-            <span>Size &amp; type</span>
-            <span>Qty</span>
-            <span>MRP</span>
-            <span>Sale price</span>
-            <span></span>
-          </div>
-          <div id="itemEditor" class="item-editor"></div>
-        </section>
-
-        <section class="editor-section editor-summary" aria-label="Current totals">
+        <section class="editor-summary" aria-label="Current totals">
           <div><span>Total MRP</span><strong id="editorMrp">₹0</strong></div>
           <div><span>Total sale</span><strong id="editorSale">₹0</strong></div>
           <div><span>Customer saves</span><strong id="editorSavings">₹0</strong></div>
         </section>
-      </aside>
+
+        <section class="editor-section item-section">
+          <div class="section-heading">
+            <h2>Items</h2>
+            <button class="button button-add" id="addItemButton" type="button">+ Add item</button>
+          </div>
+          <div id="itemEditor" class="item-editor"></div>
+        </section>
+      </section>
 
       <section class="preview-shell" id="quotationPreview" aria-label="Quotation preview">
         <div class="preview-toolbar no-print">
           <span>Live A4 preview</span>
-          <span id="itemCountLabel">5 items</span>
-          <button class="preview-zoom-button" id="previewZoomButton" type="button" aria-pressed="false">Full size</button>
+          <span id="itemCountLabel"></span>
+          <button class="button preview-zoom-button" id="previewZoomButton" type="button" aria-controls="previewStage">Full size</button>
         </div>
 
-        <div class="preview-stage" id="previewStage">
-          <article class="quotation-paper" id="quotationPaper">
-            <div class="paper-accent"></div>
-
+        <div class="preview-scroll" id="previewScroll" role="region" aria-label="A4 quotation sheet">
+          <div class="preview-stage" id="previewStage">
+            <article class="quotation-paper" id="quotationPaper">
             <div class="quotation-content">
             <header class="quotation-header">
               <div class="seller-block">
@@ -142,20 +128,18 @@
               </div>
               <div class="quotation-title">
                 <h2>QUOTATION</h2>
-                <p>Special customer pricing proposal</p>
+                <p><strong id="previewNumber"></strong> <span aria-hidden="true">·</span> <span id="previewDate"></span></p>
               </div>
             </header>
 
             <section class="quote-meta">
               <div class="customer-block">
                 <span>PREPARED FOR</span>
-                <strong id="previewCustomer">Customer - Bangalore</strong>
-                <p id="previewPriceNote">Customer-specific sale prices shown below</p>
+                <strong id="previewCustomer"></strong>
+                <p id="previewPriceNote"></p>
               </div>
               <div class="meta-block">
-                <div><span>QUOTATION NO.</span><strong id="previewNumber">QT-125</strong></div>
-                <div><span>TOTAL QUANTITY</span><strong id="previewQty">5 Pcs</strong></div>
-                <div><span>QUOTATION DATE</span><strong id="previewDate">14 Nov 2026</strong></div>
+                <div><span>TOTAL QUANTITY</span><strong id="previewQty"></strong></div>
                 <div><span>PRICE BASIS</span><strong>Per Piece</strong></div>
               </div>
             </section>
@@ -171,11 +155,11 @@
                 </colgroup>
                 <thead>
                   <tr>
-                    <th>No.</th>
-                    <th>Product Description and Size</th>
-                    <th>Qty</th>
-                    <th>MRP</th>
-                    <th>Sale Price</th>
+                    <th scope="col">No.</th>
+                    <th scope="col">Product Description and Size</th>
+                    <th scope="col">Qty</th>
+                    <th scope="col">MRP</th>
+                    <th scope="col">Sale Price</th>
                   </tr>
                 </thead>
                 <tbody id="previewItems"></tbody>
@@ -183,25 +167,25 @@
                   <tr class="quotation-total-row">
                     <td></td>
                     <td class="total-label">TOTAL</td>
-                    <td id="tableTotalQty">5 Pcs</td>
-                    <td id="tableTotalMrp">INR 34,293</td>
-                    <td id="tableTotalSale">INR 16,146</td>
+                    <td id="tableTotalQty"></td>
+                    <td id="tableTotalMrp"></td>
+                    <td id="tableTotalSale"></td>
                   </tr>
                 </tfoot>
               </table>
             </section>
 
             <section class="total-band">
-              <div><span>TOTAL MRP</span><strong id="summaryMrp">INR 34,293</strong></div>
-              <div><span>CUSTOMER SAVING</span><strong id="summarySavings">INR 18,147</strong></div>
-              <div><span id="quotedTotalLabel">TAX-INCLUSIVE TOTAL</span><strong class="highlight" id="summarySale">INR 16,146</strong></div>
+              <div><span>TOTAL MRP</span><strong id="summaryMrp"></strong></div>
+              <div><span>CUSTOMER SAVING</span><strong id="summarySavings"></strong></div>
+              <div><span id="quotedTotalLabel"></span><strong id="summarySale"></strong></div>
             </section>
 
             <section class="quotation-notes">
-              <p><strong>Amount in words</strong><span id="amountWords">Rupees Sixteen Thousand One Hundred Forty-Six Only</span></p>
+              <p><strong>Amount in words</strong><span id="amountWords"></span></p>
               <p id="taxDeclarationRow"><strong>Tax declaration</strong><span>The sale prices and quoted total include all applicable taxes.</span></p>
               <p><strong>Commercial terms</strong><span>Availability, delivery and payment terms will be confirmed with the final order.</span></p>
-              <p class="small-note"><span id="discountText">Overall saving against MRP: 52.92%</span><span class="separator">|</span><span>This quotation is not a tax invoice.</span></p>
+              <p class="small-note"><span id="discountText"></span><span class="separator">|</span><span>This quotation is not a tax invoice.</span></p>
             </section>
 
             <section class="signature-block">
@@ -211,11 +195,12 @@
             </section>
 
             <footer class="quotation-footer">
-              <span><span id="footerNumber">Quotation QT-125</span> &nbsp; | &nbsp; <span id="footerDate">Issued 14 Nov 2026</span></span>
+              <span><span id="footerNumber"></span> &nbsp; | &nbsp; <span id="footerDate"></span></span>
               <span>BARZA TRADING CO. &nbsp; | &nbsp; Computer generated document</span>
             </footer>
             </div>
-          </article>
+            </article>
+          </div>
         </div>
       </section>
     </main>
@@ -405,7 +390,7 @@
     <script src="order-core.js?v=20261222-3"></script>
     <script src="catalog.js?v=20261222-1"></script>
     <script src="quotation-core.js"></script>
-    <script src="app.js?v=20261223-2"></script>
+    <script src="app.js?v=20261230-1"></script>
     <script src="order-app.js?v=20261222-4"></script>
   </body>
 </html>
