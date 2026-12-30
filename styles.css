@@ -1066,11 +1066,18 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
 
 .size-grid-head { display: none; }
 .order-workspace-head { display: grid; gap: 8px; }
+#addFirstOrderModelButton { display: none; }
 
 @media (min-width: 901px) {
   body[data-app-view="order"] { --working-width: 100%; }
-  body[data-app-view="order"] .page-heading { padding-block: 12px 8px; }
-  body[data-app-view="order"] .page-heading h1 { font-size: 26px; }
+  body[data-app-view="order"] .app-header-inner { padding-block: max(4px, env(safe-area-inset-top)) 4px; }
+  body[data-app-view="order"] .app-mark { width: 24px; height: 24px; font-size: 15px; }
+  body[data-app-view="order"] .tool-switch button,
+  #orderWorkspace .order-frames button { min-height: 28px; padding-block: 3px; }
+  body[data-app-view="order"] .page-heading { padding-block: 4px 2px; }
+  body[data-app-view="order"] .page-heading h1 { font-size: 21px; }
+  #orderWorkspace { gap: 4px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  #orderWorkspace .piece-count { padding-block: 2px; }
 
   .order-workspace-head {
     display: flex;
@@ -1091,7 +1098,7 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
     flex: 1;
     flex-direction: column;
     min-height: 0;
-    padding: 10px 12px;
+    padding: 5px 8px;
   }
 
   .order-draft-toolbar {
@@ -1099,7 +1106,7 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
     gap: 0 16px;
-    padding-bottom: 8px;
+    padding-bottom: 4px;
     border-bottom: 1px solid var(--rule);
   }
 
@@ -1112,14 +1119,43 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
     border: 0;
   }
 
-  #orderDraftFrame .order-draft-details summary { min-height: 34px; }
+  #orderDraftFrame .order-draft-details summary { min-height: 28px; padding-block: 4px; }
+
+  #orderDraftFrame :is(.button, .size-toggle, .model-picker, .remove-order-model) {
+    min-height: 28px;
+    padding-block: 3px;
+  }
+
+  #orderDraftFrame .remove-order-model { height: 28px; }
 
   .order-draft-entries {
     flex: 1;
     min-height: 0;
   }
 
-  #orderDraftFrame .order-models { gap: 8px; padding-top: 8px; }
+  .order-draft-entries:has(#orderModelsEmpty:not([hidden])) {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+  }
+
+  #orderDraftFrame #orderModelsEmpty {
+    max-width: 100%;
+    margin: 0;
+    padding: 16px 20px;
+    border: 0;
+    background: none;
+    font-size: 14px;
+  }
+
+  #orderDraftFrame #addFirstOrderModelButton {
+    display: inline-block;
+    min-height: 36px;
+    margin-top: 8px;
+    padding-inline: 18px;
+  }
+
+  #orderDraftFrame .order-models { gap: 5px; padding-top: 4px; }
 
   #orderWorkspace #orderDraftFrame .order-model-card {
     --size-dimension: clamp(68px, 6vw, 112px);
@@ -1130,7 +1166,7 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 0 12px;
-    padding: 6px;
+    padding: 4px;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
   }
@@ -1143,6 +1179,7 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
   #orderDraftFrame .model-card-heading { position: relative; grid-area: 1 / 1; gap: 8px; }
   #orderDraftFrame .model-picker { font-weight: 600; }
   #orderDraftFrame .order-model-specs:not([open]) { grid-area: 1 / 2; margin: 0; }
+  #orderDraftFrame .order-model-specs summary { padding-block: 4px; }
   #orderDraftFrame .order-model-specs[open],
   #orderDraftFrame :is(.order-model-name-field, .size-grid-head, .size-rows, .next-size-prompt) { grid-column: 1 / -1; }
 
@@ -1157,14 +1194,14 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
   #orderWorkspace #orderDraftFrame .size-row {
     grid-template-columns: var(--size-columns);
     grid-template-areas: var(--size-areas);
-    gap: 4px 8px;
+    gap: 2px 8px;
     align-items: center;
-    padding: 4px 6px;
+    padding: 2px 6px;
   }
 
   #orderDraftFrame .order-model-card:has(.size-row):has(.size-rows:not([hidden])) .size-grid-head {
     display: grid;
-    margin-top: 6px;
+    margin-top: 3px;
     background: var(--band);
     color: var(--ink);
     font: 600 12px/1.35 var(--font-ledger);
@@ -1207,8 +1244,8 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
 
   #orderDraftFrame .size-row input,
   #orderDraftFrame .remove-size {
-    min-height: 30px;
-    height: 30px;
+    min-height: 24px;
+    height: 24px;
     padding-block: 0;
   }
 
@@ -1216,7 +1253,7 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
   #orderDraftFrame .size-row .size-qty { background: var(--row-even); font-weight: 600; }
   #orderDraftFrame .size-price { font-family: var(--font-ledger); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
-  #orderWorkspace #orderDraftFrame .order-primary-actions { margin-top: 4px; }
+  #orderWorkspace #orderDraftFrame .order-primary-actions { margin-top: 2px; padding-top: 4px; }
 }
 
 @media (min-width: 901px) and (min-height: 560px) {

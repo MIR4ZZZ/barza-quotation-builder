@@ -467,6 +467,10 @@
         workspace.draft.models = workspace.draft.models.filter((candidate) => candidate.id !== model.id);
         renderModels();
         scheduleChange();
+        if (!workspace.draft.models.length) {
+          const firstModelButton = document.querySelector("#addFirstOrderModelButton");
+          (firstModelButton?.getClientRects().length ? firstModelButton : document.querySelector("#addOrderModelButton")).focus();
+        }
       });
       function addSize(length = "") {
         card.querySelector(".next-size-prompt")?.remove();
@@ -886,7 +890,7 @@
       return;
     }
     if (event.key !== "Enter") return;
-    if (event.repeat && field.matches(".add-size-button, #addOrderModelButton")) {
+    if (event.repeat && field.matches(".add-size-button, #addOrderModelButton, #addFirstOrderModelButton")) {
       event.preventDefault();
       return;
     }
@@ -906,14 +910,17 @@
     );
   }
 
-  document.querySelector("#addOrderModelButton").addEventListener("click", () => {
+  function addOrderModel() {
     const model = Core.modelFromCatalog(workspace.catalog[0]);
     model.sizes.push(Core.createSize({ thickness: Core.expectedThickness(model.name) || "" }));
     workspace.draft.models.push(model);
     renderModels();
     scheduleChange();
     el.models.lastElementChild?.querySelector(".model-picker")?.focus();
-  });
+  }
+
+  document.querySelector("#addOrderModelButton").addEventListener("click", addOrderModel);
+  document.querySelector("#addFirstOrderModelButton")?.addEventListener("click", addOrderModel);
   document.querySelector("#addCatalogModelButton").addEventListener("click", () => {
     const model = { id: Core.makeId("catalog"), name: "New mattress model", description: "", referencePrice: "" };
     workspace.catalog.push(model);
