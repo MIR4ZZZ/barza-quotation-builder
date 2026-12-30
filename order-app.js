@@ -105,20 +105,15 @@
     window.scrollTo(0, 0);
   }
 
-  const splitOrderView = window.matchMedia("(min-width: 1100px)");
   let activeOrderFrame = "draft";
 
   function updateOrderFrames() {
-    if (splitOrderView.matches && activeOrderFrame === "message") activeOrderFrame = "draft";
-    const showPreview = splitOrderView.matches && activeOrderFrame === "draft";
     el.orderWorkspace.dataset.activeOrderFrame = activeOrderFrame;
     el.orderWorkspace.querySelectorAll("[data-order-frame]").forEach((button) => {
-      button.hidden = splitOrderView.matches && button.dataset.orderFrame === "message";
       button.setAttribute("aria-pressed", String(button.dataset.orderFrame === activeOrderFrame));
     });
     el.orderWorkspace.querySelectorAll("[data-order-panel]").forEach((panel) => {
-      panel.hidden = panel.dataset.orderPanel !== activeOrderFrame
-        && !(showPreview && panel.dataset.orderPanel === "message");
+      panel.hidden = panel.dataset.orderPanel !== activeOrderFrame;
     });
   }
 
@@ -187,7 +182,7 @@
     const warning = row.querySelector(".size-warning");
     warning.textContent = Core.thicknessWarning(model.name, size.thickness);
     warning.hidden = !warning.textContent;
-    row.querySelector(".size-price").textContent = Core.sizePriceLabel(model, size) || "Unit price —";
+    row.querySelector(".size-price-value").textContent = Core.sizePriceLabel(model, size) || "—";
   }
 
   function renderSize(model, size, container) {
@@ -252,7 +247,7 @@
       }
       const input = picker.getBoundingClientRect();
       const cardHeader = heading.getBoundingClientRect();
-      const draft = heading.closest("#orderDraftFrame").getBoundingClientRect();
+      const draft = heading.closest(".order-draft-entries").getBoundingClientRect();
       const viewportTop = window.visualViewport?.offsetTop ?? 0;
       const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
       const viewportBottom = viewportTop + viewportHeight;
@@ -990,7 +985,6 @@
     await pushRemote();
   });
 
-  splitOrderView.addEventListener("change", updateOrderFrames);
   updateOrderFrames();
   renderAll();
   setView("quotation");
