@@ -1104,7 +1104,13 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
   border-top: 1px solid var(--rule);
 }
 
-#newOrderButton { margin-inline-end: auto; }
+.order-draft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-inline-start: auto;
+}
 
 .new-order-dialog {
   width: min(440px, calc(100% - 24px));

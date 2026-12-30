@@ -7,7 +7,7 @@
     <meta name="description" content="BARZA TRADING CO. quotation and mattress order request tools." />
     <link rel="icon" href="data:," />
     <title>Barza Business Tools</title>
-    <link rel="stylesheet" href="styles.css?v=20261230-7" />
+    <link rel="stylesheet" href="styles.css?v=20261230-8" />
   </head>
   <body class="is-locked" data-mobile-view="edit">
     <section class="pin-gate" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
@@ -250,7 +250,10 @@
             </details>
             <div class="section-heading">
               <h2 id="orderDraftTitle">Models and sizes</h2>
-              <button class="button button-add" id="addOrderModelButton" type="button" aria-keyshortcuts="F2">+ Add model <kbd class="order-shortcut" aria-hidden="true">F2</kbd></button>
+              <div class="order-draft-actions">
+                <button class="button button-add" id="addOrderModelButton" type="button" aria-keyshortcuts="F2">+ Add model <kbd class="order-shortcut" aria-hidden="true">F2</kbd></button>
+                <button class="button button-primary-dark" id="newOrderButton" type="button" aria-haspopup="dialog">New order</button>
+              </div>
             </div>
           </div>
           <div class="order-draft-entries">
@@ -261,7 +264,6 @@
             </div>
           </div>
           <div class="order-primary-actions">
-            <button class="button button-outline" id="newOrderButton" type="button" aria-haspopup="dialog">New order</button>
             <button class="button button-outline" id="saveOrderButton" type="button">Save order</button>
             <button class="button button-primary-dark" id="copyOrderButton" type="button">Copy message</button>
           </div>
