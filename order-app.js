@@ -34,6 +34,7 @@
     modelsEmpty: document.querySelector("#orderModelsEmpty"),
     modelTemplate: document.querySelector("#orderModelTemplate"),
     sizeTemplate: document.querySelector("#sizeRowTemplate"),
+    nextSizeTemplate: document.querySelector("#nextSizeTemplate"),
     catalogTemplate: document.querySelector("#catalogRowTemplate"),
     message: document.querySelector("#orderMessage"),
     syncStatus: document.querySelector("#syncStatus"),
@@ -483,7 +484,14 @@
         scheduleChange();
         row.querySelector(length ? ".size-width" : ".size-length").focus();
       }
-      card.querySelector(".add-size-button").addEventListener("click", () => addSize());
+      card.querySelector(".add-size-button").addEventListener("click", () => {
+        const pendingLength = card.querySelector(".next-size-length");
+        if (pendingLength && !pendingLength.reportValidity()) {
+          pendingLength.focus();
+          return;
+        }
+        addSize(pendingLength?.value);
+      });
 
       card.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -498,24 +506,22 @@
           existing.focus();
           return;
         }
-        const prompt = document.createElement("label");
-        prompt.className = "field next-size-prompt";
-        const title = document.createElement("span");
-        title.textContent = "Next size length (in) · Enter blank to skip";
-        const length = document.createElement("input");
-        length.className = "next-size-length";
-        length.type = "number";
-        length.inputMode = "decimal";
-        length.enterKeyHint = "next";
-        length.min = "1";
-        length.step = "0.5";
-        prompt.append(title, length);
+        const prompt = el.nextSizeTemplate.content.firstElementChild.cloneNode(true);
+        const length = prompt.querySelector(".next-size-length");
+        const hint = prompt.querySelector(".next-size-help");
+        hint.id = `${sizes.id}-next-hint`;
+        length.setAttribute("aria-describedby", hint.id);
         sizes.after(prompt);
         length.focus();
         length.addEventListener("keydown", (keyEvent) => {
-          if (keyEvent.key !== "Enter" || keyEvent.isComposing) return;
+          if (keyEvent.isComposing || !["Enter", "Escape"].includes(keyEvent.key)) return;
           keyEvent.preventDefault();
           keyEvent.stopPropagation();
+          if (keyEvent.key === "Escape") {
+            prompt.remove();
+            field.focus();
+            return;
+          }
           if (keyEvent.repeat || !length.reportValidity()) return;
           const value = length.value;
           prompt.remove();
@@ -902,6 +908,7 @@
     const next = fields[fields.indexOf(field) + 1];
     const addSize = card?.querySelector(".add-size-button");
     (next || addSize || draftPanel.querySelector("#addOrderModelButton"))?.focus();
+    if (next?.matches(".size-qty")) next.select();
   });
 
   function visibleDraftFields(selector) {
@@ -921,6 +928,20 @@
 
   document.querySelector("#addOrderModelButton").addEventListener("click", addOrderModel);
   document.querySelector("#addFirstOrderModelButton")?.addEventListener("click", addOrderModel);
+  document.addEventListener("keydown", (event) => {
+    if (!["F2", "F8"].includes(event.key) || event.defaultPrevented || event.isComposing) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (el.orderWorkspace.hidden || draftPanel.hidden || document.body.classList.contains("is-locked")) return;
+
+    event.preventDefault();
+    if (event.repeat) return;
+    const modelCard = event.target.closest?.(".order-model-card") || el.models.lastElementChild;
+    if (event.key === "F8" && modelCard) {
+      modelCard.querySelector(".add-size-button").click();
+    } else {
+      addOrderModel();
+    }
+  });
   document.querySelector("#addCatalogModelButton").addEventListener("click", () => {
     const model = { id: Core.makeId("catalog"), name: "New mattress model", description: "", referencePrice: "" };
     workspace.catalog.push(model);

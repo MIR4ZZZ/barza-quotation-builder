@@ -1034,8 +1034,11 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
 
 .next-size-prompt {
   max-width: 280px;
-  margin-top: 12px;
+  margin-top: 8px;
 }
+
+.next-size-help { color: var(--ink-soft); font-size: 12px; }
+.order-shortcut { display: none; }
 
 .size-rows[hidden] + .next-size-prompt {
   display: none;
@@ -1127,6 +1130,15 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
   }
 
   #orderDraftFrame .remove-order-model { height: 28px; }
+
+  #orderDraftFrame .order-shortcut {
+    display: inline-block;
+    margin-inline-start: 4px;
+    padding-inline: 3px;
+    border: 1px solid currentColor;
+    border-radius: var(--radius);
+    font: 600 11px/1.25 var(--font-sans);
+  }
 
   .order-draft-entries {
     flex: 1;
@@ -1243,13 +1255,40 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
   }
 
   #orderDraftFrame .size-row input,
+  #orderDraftFrame .next-size-length,
   #orderDraftFrame .remove-size {
     min-height: 24px;
     height: 24px;
     padding-block: 0;
   }
 
-  #orderDraftFrame .size-row input[type="number"] { text-align: right; font-variant-numeric: tabular-nums; }
+  #orderDraftFrame .next-size-prompt {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--size-dimension) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    max-width: none;
+    margin: 0;
+    padding: 2px 6px;
+    background: var(--row-even);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  #orderDraftFrame .size-rows[hidden] + .next-size-prompt { display: none; }
+  #orderDraftFrame .next-size-prompt .field > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  #orderDraftFrame :is(.size-row input[type="number"], .next-size-length) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
   #orderDraftFrame .size-row .size-qty { background: var(--row-even); font-weight: 600; }
   #orderDraftFrame .size-price { font-family: var(--font-ledger); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
