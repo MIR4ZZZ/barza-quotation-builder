@@ -960,8 +960,30 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
 }
 
 .order-model-specs {
-  margin-top: 8px;
+  display: grid;
+  align-items: start;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 8px;
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius);
+  background: var(--row-even);
 }
+
+.model-specs-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+.model-specs-toggle[aria-expanded="true"] {
+  border-color: var(--focus);
+  background: var(--band);
+}
+
+.order-model-specs .base-price-hint { margin-top: 4px; }
 
 .order-draft-details {
   margin-bottom: 8px;
@@ -978,16 +1000,6 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
 
 .order-draft-details .field-grid {
   padding: 4px 0 12px;
-}
-
-.order-model-specs summary {
-  padding-block: 8px;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-.order-model-specs .field {
-  margin-top: 8px;
 }
 
 #orderWorkspace .size-heading {
@@ -1008,7 +1020,7 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
   font-weight: 600;
 }
 
-.size-toggle::before {
+:is(.size-toggle, .model-specs-toggle)::before {
   display: inline-block;
   width: 7px;
   height: 7px;
@@ -1019,9 +1031,11 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
   content: "";
 }
 
-.size-toggle[aria-expanded="true"]::before {
+:is(.size-toggle, .model-specs-toggle)[aria-expanded="true"]::before {
   transform: rotate(45deg);
 }
+
+.model-specs-toggle::before { margin-inline-end: 2px; }
 
 #orderWorkspace .add-size-button {
   margin-left: auto;
@@ -1190,10 +1204,15 @@ body[data-app-view="order"] > :is(.app-header, .page-heading) { flex-shrink: 0; 
 
   #orderDraftFrame .model-card-heading { position: relative; grid-area: 1 / 1; gap: 8px; }
   #orderDraftFrame .model-picker { font-weight: 600; }
-  #orderDraftFrame .order-model-specs:not([open]) { grid-area: 1 / 2; margin: 0; }
-  #orderDraftFrame .order-model-specs summary { padding-block: 4px; }
-  #orderDraftFrame .order-model-specs[open],
-  #orderDraftFrame :is(.order-model-name-field, .size-grid-head, .size-rows, .next-size-prompt) { grid-column: 1 / -1; }
+  #orderDraftFrame .model-specs-toggle { grid-area: 1 / 2; margin: 0; }
+  #orderDraftFrame :is(.order-model-name-field, .order-model-specs, .size-grid-head, .size-rows, .next-size-prompt) { grid-column: 1 / -1; }
+
+  #orderDraftFrame .order-model-specs {
+    grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+  }
+
+  #orderDraftFrame .order-model-specs .base-price { text-align: right; font-variant-numeric: tabular-nums; }
+  #orderDraftFrame .order-model-specs textarea { min-height: 54px; }
 
   #orderWorkspace #orderDraftFrame .size-heading {
     grid-area: 1 / 3;

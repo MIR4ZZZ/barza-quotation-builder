@@ -17,6 +17,7 @@
   let conflict = null;
   let editingCatalogId = null;
   const collapsedSizes = new WeakSet();
+  const expandedModelSpecs = new WeakSet();
   let positionOpenModelList;
 
   const el = {
@@ -379,6 +380,24 @@
       card.dataset.id = model.id;
       const name = card.querySelector(".order-model-name");
       const description = card.querySelector(".order-model-description");
+      const specs = card.querySelector(".order-model-specs");
+      const specsToggle = card.querySelector(".model-specs-toggle");
+      specs.id = Core.makeId("model-specs");
+      specsToggle.setAttribute("aria-controls", specs.id);
+      function showSpecs(expanded) {
+        specs.hidden = !expanded;
+        specsToggle.setAttribute("aria-expanded", String(expanded));
+        if (expanded) expandedModelSpecs.add(model);
+        else expandedModelSpecs.delete(model);
+      }
+      showSpecs(expandedModelSpecs.has(model));
+      specsToggle.addEventListener("click", () => showSpecs(specs.hidden));
+      specs.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || event.isComposing) return;
+        event.preventDefault();
+        showSpecs(false);
+        specsToggle.focus();
+      });
       const sizes = card.querySelector(".size-rows");
       let sizeToggle = card.querySelector(".size-toggle");
       // Older cached pages have a size pager in this position.
