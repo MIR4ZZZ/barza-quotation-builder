@@ -9,6 +9,11 @@
   const DIRTY_KEY = "barza-order-dirty-v1";
   localStorage.removeItem("barza-order-shared-code-v1");
   const API_URL = String(window.BARZA_ORDER_API_URL || "").replace(/\/$/, "");
+  const basePriceFormat = new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    trailingZeroDisplay: "stripIfInteger",
+  });
   let workspace = loadWorkspace();
   let dirty = localStorage.getItem(DIRTY_KEY) === "true";
   let syncTimer;
@@ -382,6 +387,12 @@
       const description = card.querySelector(".order-model-description");
       const specs = card.querySelector(".order-model-specs");
       const specsToggle = card.querySelector(".model-specs-toggle");
+      const basePriceSummary = card.querySelector(".model-base-price-summary strong");
+      function updateBasePriceSummary() {
+        const price = ["string", "number"].includes(typeof model.basePrice) ? Number(model.basePrice) : NaN;
+        basePriceSummary.textContent = Number.isFinite(price) && price > 0 ? basePriceFormat.format(price) : "—";
+      }
+      updateBasePriceSummary();
       specs.id = Core.makeId("model-specs");
       specsToggle.setAttribute("aria-controls", specs.id);
       function showSpecs(expanded) {
@@ -428,6 +439,7 @@
         [...sizes.children].forEach((row, index) => updateSizeSummary(row, model, model.sizes[index]));
       }
       const updatePriceHint = bindBasePriceFields(card, model, () => {
+        updateBasePriceSummary();
         updateSizeSummaries();
         scheduleChange();
       });
